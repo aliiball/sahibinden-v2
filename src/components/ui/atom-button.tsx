@@ -63,7 +63,7 @@ const generateBoltPath = (target: Vec2): string => {
   return segments.join(' ');
 };
 
-export interface AtomButtonProps {
+interface AtomButtonProps {
   onClick: () => void;
 }
 

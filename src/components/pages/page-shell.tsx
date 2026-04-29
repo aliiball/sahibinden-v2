@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export interface PageShellProps {
+interface PageShellProps {
   eyebrow?: string;
   title: ReactNode;
   description?: ReactNode;

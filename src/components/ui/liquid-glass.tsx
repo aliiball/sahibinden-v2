@@ -19,7 +19,7 @@ export interface DockIcon {
   active?: boolean;
 }
 
-export const GlassEffect: React.FC<GlassEffectProps> = ({
+const GlassEffect: React.FC<GlassEffectProps> = ({
   children,
   className = "",
   style = {},
@@ -107,12 +107,6 @@ export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
   const [positions, setPositions] = useState<number[]>(() =>
     calcInitialDockPositions(icons.length)
   );
-
-  useEffect(() => {
-    setScales(icons.map(() => DOCK_MIN_SCALE));
-    setPositions(calcInitialDockPositions(icons.length));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [icons.length]);
 
   const calcTargetScales = useCallback(
     (mx: number | null): number[] => {
@@ -256,7 +250,7 @@ export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
 
           return (
             <div
-              key={index}
+              key={icon.alt ?? icon.label}
               onClick={icon.onClick}
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() =>
@@ -300,7 +294,7 @@ export const GlassDockVertical: React.FC<{
       style={{ overflow: "visible" }}
     >
       <div className="flex flex-col items-center gap-1.5">
-        {icons.map((icon, index) => {
+        {icons.map((icon) => {
           const tile = icon.icon ? (
             <div
               className={`flex h-full w-full items-center justify-center rounded-full transition-colors ${
@@ -322,7 +316,7 @@ export const GlassDockVertical: React.FC<{
 
           return (
             <button
-              key={index}
+              key={icon.alt ?? icon.label}
               type="button"
               aria-label={icon.alt}
               onClick={() => {
@@ -339,25 +333,6 @@ export const GlassDockVertical: React.FC<{
     </GlassEffect>
   );
 };
-
-export const GlassButton: React.FC<{
-  children: React.ReactNode;
-  href?: string;
-}> = ({ children, href }) => (
-  <GlassEffect
-    href={href}
-    className="rounded-3xl px-10 py-6 hover:px-11 hover:py-7 hover:rounded-4xl overflow-hidden"
-  >
-    <div
-      className="transition-all duration-700 hover:scale-95"
-      style={{
-        transitionTimingFunction: "cubic-bezier(0.175, 0.885, 0.32, 2.2)",
-      }}
-    >
-      {children}
-    </div>
-  </GlassEffect>
-);
 
 export const GlassFilter: React.FC = () => (
   <svg style={{ display: "none" }}>
@@ -411,54 +386,3 @@ export const GlassFilter: React.FC = () => (
     </filter>
   </svg>
 );
-
-export const Component = () => {
-  const dockIcons: DockIcon[] = [
-    {
-      src: "https://parsefiles.back4app.com/JPaQcFfEEQ1ePBxbf6wvzkPMEqKYHhPYv8boI1Rc/a13d1acfd046f503f987c1c95af582c8_low_res_Claude.png",
-      alt: "Claude",
-    },
-    {
-      src: "https://parsefiles.back4app.com/JPaQcFfEEQ1ePBxbf6wvzkPMEqKYHhPYv8boI1Rc/9e80c50a5802d3b0a7ec66f3fe4ce348_low_res_Finder.png",
-      alt: "Finder",
-    },
-    {
-      src: "https://parsefiles.back4app.com/JPaQcFfEEQ1ePBxbf6wvzkPMEqKYHhPYv8boI1Rc/c2c4a538c2d42a8dc0927d7d6530d125_low_res_ChatGPT___Liquid_Glass__Default_.png",
-      alt: "Chatgpt",
-    },
-    {
-      src: "https://parsefiles.back4app.com/JPaQcFfEEQ1ePBxbf6wvzkPMEqKYHhPYv8boI1Rc/6d26d432bd65c522b0708185c0768ec3_low_res_Maps.png",
-      alt: "Maps",
-    },
-    {
-      src: "https://parsefiles.back4app.com/JPaQcFfEEQ1ePBxbf6wvzkPMEqKYHhPYv8boI1Rc/7c59c945731aecf4f91eb8c2c5f867ce_low_res_Safari.png",
-      alt: "Safari",
-    },
-    {
-      src: "https://parsefiles.back4app.com/JPaQcFfEEQ1ePBxbf6wvzkPMEqKYHhPYv8boI1Rc/b7f24edc7183f63dbe34c1943bef2967_low_res_Steam___Liquid_Glass__Default_.png",
-      alt: "Steam",
-    },
-  ];
-
-  return (
-    <div
-      className="min-h-screen h-full flex items-center justify-center font-light relative overflow-hidden w-full"
-      style={{
-        background: `url("https://images.unsplash.com/photo-1432251407527-504a6b4174a2?q=80&w=1480&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D") center center`,
-        animation: "moveBackground 60s linear infinite",
-      }}
-    >
-      <GlassFilter />
-
-      <div className="flex flex-col gap-6 items-center justify-center w-full">
-        <GlassDock icons={dockIcons} href="https://x.com/notsurajgaud" />
-
-        <GlassButton href="https://x.com/notsurajgaud">
-          <div className="text-xl text-white">
-            <p>How can i help you today?</p>
-          </div>
-        </GlassButton>
-      </div>
-    </div>
-  );
-};

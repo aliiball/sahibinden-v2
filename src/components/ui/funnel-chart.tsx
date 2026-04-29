@@ -9,7 +9,7 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-export interface PatternLinesProps {
+interface PatternLinesProps {
   id: string;
   width?: number;
   height?: number;
@@ -58,12 +58,12 @@ export function PatternLines({
   );
 }
 
-export interface FunnelGradientStop {
+interface FunnelGradientStop {
   offset: string | number;
   color: string;
 }
 
-export interface FunnelStage {
+interface FunnelStage {
   label: string;
   value: number;
   displayValue?: string;
@@ -71,7 +71,7 @@ export interface FunnelStage {
   gradient?: FunnelGradientStop[];
 }
 
-export interface FunnelChartProps {
+interface FunnelChartProps {
   data: FunnelStage[];
   orientation?: "horizontal" | "vertical";
   color?: string;
@@ -489,5 +489,3 @@ export function FunnelChart({
     </div>
   );
 }
-
-export default FunnelChart;

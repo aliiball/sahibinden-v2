@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-export interface MiniChartDatum {
+interface MiniChartDatum {
   label: string;
   value: number;
 }
 
-export interface MiniChartProps {
+interface MiniChartProps {
   label: string;
   data: MiniChartDatum[];
   unit?: string;
@@ -22,15 +22,14 @@ export function MiniChart({
   className,
 }: MiniChartProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [displayValue, setDisplayValue] = useState<number | null>(null);
   const [isHovering, setIsHovering] = useState(false);
   const maxValue = Math.max(...data.map((d) => d.value));
-
-  useEffect(() => {
-    if (hoveredIndex !== null) {
-      setDisplayValue(data[hoveredIndex].value);
-    }
-  }, [hoveredIndex, data]);
+  const displayValue =
+    hoveredIndex !== null
+      ? data[hoveredIndex]?.value ?? null
+      : isHovering
+      ? data[data.length - 1]?.value ?? null
+      : null;
 
   return (
     <div
@@ -38,7 +37,6 @@ export function MiniChart({
       onMouseLeave={() => {
         setIsHovering(false);
         setHoveredIndex(null);
-        setTimeout(() => setDisplayValue(null), 150);
       }}
       className={cn(
         "group relative flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-4 backdrop-blur-md transition-colors hover:border-border",

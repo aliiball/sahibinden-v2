@@ -21,7 +21,7 @@ export interface StoreSnapshot {
   conversations: Conversation[];
 }
 
-export interface IntentDef {
+interface IntentDef {
   name: IntentName;
   keywords: string[];
   handle: (params: ExtractedParams, store: StoreSnapshot) => AssistantResponse;

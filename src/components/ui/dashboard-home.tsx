@@ -45,7 +45,7 @@ function greetingByHour(hour: number) {
   return "İyi akşamlar";
 }
 
-export interface DashboardHomeProps {
+interface DashboardHomeProps {
   onNavigate?: (key: string) => void;
 }
 

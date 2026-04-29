@@ -27,7 +27,7 @@ const EMPTY_RESULT = [
   'Eşleşme yok. Filtreyi gevşetebilirim.',
 ];
 
-export function pick<T>(list: readonly T[]): T {
+function pick<T>(list: readonly T[]): T {
   return list[Math.floor(Math.random() * list.length)];
 }
 

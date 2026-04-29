@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -18,6 +18,7 @@ import {
   BarChart3,
   Calendar,
   MessageSquare,
+  Handshake,
   Search,
   User,
   Sparkles,
@@ -26,20 +27,72 @@ import {
   Settings2,
   Building2,
   ChevronRight,
+  ArrowRight,
   LogOut,
+  CheckCircle2,
+  PauseCircle,
+  FileText,
+  AlertCircle,
+  Plus,
+  Map,
+  FolderOpen,
+  GitCompareArrows,
+  List,
+  Flame,
+  Snowflake,
+  Inbox,
+  Tags,
+  Truck,
+  Columns3,
+  FileSignature,
+  CalendarCheck,
+  Calculator,
+  XCircle,
+  Receipt,
+  Coins,
+  ArrowDownToLine,
+  TrendingDown,
+  FileSpreadsheet,
+  TrendingUp,
+  Activity,
+  PieChart,
+  CalendarDays,
+  CalendarClock,
+  ListChecks,
+  RefreshCw,
+  Send,
+  MessagesSquare,
+  Megaphone,
+  CalendarRange,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GlassDock, GlassDockVertical, GlassFilter, type DockIcon } from '@/components/ui/liquid-glass';
-import { AtomButton } from '@/components/ui/atom-button';
 import { DashboardHome } from '@/components/ui/dashboard-home';
-import { ListingsPage } from '@/components/pages/listings';
-import { CustomersPage } from '@/components/pages/customers';
-import { FinancePage } from '@/components/pages/finance';
-import { ReportsPage } from '@/components/pages/reports';
-import { CalendarPage } from '@/components/pages/calendar';
-import { MessagesPage } from '@/components/pages/messages';
-import { SearchPage } from '@/components/pages/search';
-import { ProfilePage } from '@/components/pages/profile';
+
+const ListingsPage = lazy(() =>
+  import('@/components/pages/listings').then((m) => ({ default: m.ListingsPage })),
+);
+const CustomersPage = lazy(() =>
+  import('@/components/pages/customers').then((m) => ({ default: m.CustomersPage })),
+);
+const FinancePage = lazy(() =>
+  import('@/components/pages/finance').then((m) => ({ default: m.FinancePage })),
+);
+const ReportsPage = lazy(() =>
+  import('@/components/pages/reports').then((m) => ({ default: m.ReportsPage })),
+);
+const CalendarPage = lazy(() =>
+  import('@/components/pages/calendar').then((m) => ({ default: m.CalendarPage })),
+);
+const MessagesPage = lazy(() =>
+  import('@/components/pages/messages').then((m) => ({ default: m.MessagesPage })),
+);
+const SearchPage = lazy(() =>
+  import('@/components/pages/search').then((m) => ({ default: m.SearchPage })),
+);
+const ProfilePage = lazy(() =>
+  import('@/components/pages/profile').then((m) => ({ default: m.ProfilePage })),
+);
 import { DashboardHomeSkeleton } from '@/components/pages/skeletons/dashboard-home-skeleton';
 import { ListingsSkeleton } from '@/components/pages/skeletons/listings-skeleton';
 import { CustomersSkeleton } from '@/components/pages/skeletons/customers-skeleton';
@@ -62,6 +115,7 @@ import type {
   ProfileDeepLink,
 } from '@/components/ui/module-summary/types';
 import { useStore } from '@/lib/store';
+import { answerQuery, type AiAnswer } from '@/lib/assistant/ai-answer';
 import {
   PROFILE_SHORTCUT_IDS,
   PROFILE_OPEN_MODAL_EVENT,
@@ -107,6 +161,163 @@ const GridPattern = ({
   );
 };
 
+type SubNavItem = {
+  key: string;
+  label: string;
+  icon: React.ReactNode;
+  target: string;
+  deepLink?: DeepLink;
+};
+
+const dockPages: { key: string; alt: string; icon: React.ReactNode }[] = [
+  { key: 'overview', alt: 'Gösterge', icon: <LayoutGrid className="w-5 h-5" /> },
+  { key: 'listings', alt: 'İlanlar', icon: <Layers className="w-5 h-5" /> },
+  { key: 'customers', alt: 'Müşteriler', icon: <Users className="w-5 h-5" /> },
+  { key: 'sales', alt: 'Satış', icon: <Handshake className="w-5 h-5" /> },
+  { key: 'finance', alt: 'Finans', icon: <Wallet className="w-5 h-5" /> },
+  { key: 'reports', alt: 'Raporlar', icon: <BarChart3 className="w-5 h-5" /> },
+  { key: 'calendar', alt: 'Takvim', icon: <Calendar className="w-5 h-5" /> },
+  { key: 'messages', alt: 'Mesajlar', icon: <MessageSquare className="w-5 h-5" /> },
+  { key: 'search', alt: 'Ara', icon: <Search className="w-5 h-5" /> },
+  { key: 'profile', alt: 'Profil', icon: <User className="w-5 h-5" /> },
+];
+
+const NAV_PAGE_KEYS = new Set([
+  'overview',
+  'listings',
+  'customers',
+  'sales',
+  'finance',
+  'reports',
+  'calendar',
+  'messages',
+]);
+
+const navPages = dockPages.filter((p) => NAV_PAGE_KEYS.has(p.key));
+
+const subNav: Record<string, SubNavItem[]> = {
+  overview: [
+    { key: 'today', label: 'Bugün', icon: <Sun className="w-5 h-5" />, target: 'overview' },
+    { key: 'this-week', label: 'Bu hafta', icon: <CalendarRange className="w-5 h-5" />, target: 'overview' },
+    { key: 'hot-leads', label: 'Sıcak adaylar', icon: <Flame className="w-5 h-5" />, target: 'customers', deepLink: { filter: 'Sıcak' } },
+    { key: 'pending', label: 'Bekleyenler', icon: <AlertCircle className="w-5 h-5" />, target: 'overview' },
+    { key: 'team', label: 'Ekip karnesi', icon: <Users className="w-5 h-5" />, target: 'reports', deepLink: { tab: 'Performans' } },
+  ],
+  listings: [
+    { key: 'all', label: 'Tüm arsalar', icon: <List className="w-5 h-5" />, target: 'listings', deepLink: { filter: 'Tümü' } },
+    { key: 'active', label: 'Aktif', icon: <CheckCircle2 className="w-5 h-5" />, target: 'listings', deepLink: { filter: 'Aktif' } },
+    { key: 'passive', label: 'Pasif', icon: <PauseCircle className="w-5 h-5" />, target: 'listings', deepLink: { filter: 'Pasif' } },
+    { key: 'draft', label: 'Taslak', icon: <FileText className="w-5 h-5" />, target: 'listings', deepLink: { filter: 'Taslak' } },
+    { key: 'new', label: 'Yeni ilan', icon: <Plus className="w-5 h-5" />, target: 'listings' },
+    { key: 'map', label: 'Harita', icon: <Map className="w-5 h-5" />, target: 'listings', deepLink: { view: 'map' } },
+    { key: 'docs', label: 'Belge dolabı', icon: <FolderOpen className="w-5 h-5" />, target: 'listings' },
+    { key: 'compare', label: 'Karşılaştır', icon: <GitCompareArrows className="w-5 h-5" />, target: 'listings' },
+  ],
+  customers: [
+    { key: 'leads', label: 'Adaylar', icon: <Inbox className="w-5 h-5" />, target: 'customers', deepLink: { filter: 'Tümü' } },
+    { key: 'hot', label: 'Sıcak', icon: <Flame className="w-5 h-5" />, target: 'customers', deepLink: { filter: 'Sıcak' } },
+    { key: 'warm', label: 'Ilık', icon: <Activity className="w-5 h-5" />, target: 'customers', deepLink: { filter: 'Ilık' } },
+    { key: 'cold', label: 'Soğuk', icon: <Snowflake className="w-5 h-5" />, target: 'customers', deepLink: { filter: 'Soğuk' } },
+    { key: 'requests', label: 'Talep havuzu', icon: <ListChecks className="w-5 h-5" />, target: 'customers' },
+    { key: 'segments', label: 'Segmentler', icon: <Tags className="w-5 h-5" />, target: 'customers' },
+    { key: 'suppliers', label: 'Tedarikçiler', icon: <Truck className="w-5 h-5" />, target: 'customers' },
+  ],
+  sales: [
+    { key: 'kanban', label: 'Pano', icon: <Columns3 className="w-5 h-5" />, target: 'sales' },
+    { key: 'offers', label: 'Teklifler', icon: <Handshake className="w-5 h-5" />, target: 'sales' },
+    { key: 'contracts', label: 'Sözleşmeler', icon: <FileSignature className="w-5 h-5" />, target: 'sales' },
+    { key: 'deed', label: 'Tapu randevuları', icon: <CalendarCheck className="w-5 h-5" />, target: 'sales' },
+    { key: 'commission', label: 'Komisyon', icon: <Calculator className="w-5 h-5" />, target: 'sales' },
+    { key: 'lost', label: 'Kayıp satışlar', icon: <XCircle className="w-5 h-5" />, target: 'sales' },
+  ],
+  finance: [
+    { key: 'overview', label: 'Cari hesap', icon: <Wallet className="w-5 h-5" />, target: 'finance' },
+    { key: 'collections', label: 'Tahsilat', icon: <ArrowDownToLine className="w-5 h-5" />, target: 'finance', deepLink: { status: 'Kaparo' } },
+    { key: 'commission', label: 'Komisyon', icon: <Coins className="w-5 h-5" />, target: 'finance' },
+    { key: 'expenses', label: 'Giderler', icon: <TrendingDown className="w-5 h-5" />, target: 'finance' },
+    { key: 'pending', label: 'Bekleyen ödeme', icon: <Receipt className="w-5 h-5" />, target: 'finance', deepLink: { status: 'Teklif' } },
+    { key: 'tax', label: 'Vergi/KDV', icon: <FileSpreadsheet className="w-5 h-5" />, target: 'finance' },
+  ],
+  reports: [
+    { key: 'region', label: 'Bölge analizi', icon: <Map className="w-5 h-5" />, target: 'reports', deepLink: { tab: 'Bölge' } },
+    { key: 'performance', label: 'İlan performansı', icon: <TrendingUp className="w-5 h-5" />, target: 'reports', deepLink: { tab: 'Performans' } },
+    { key: 'sales', label: 'Satış raporu', icon: <BarChart3 className="w-5 h-5" />, target: 'reports', deepLink: { tab: 'Satış' } },
+    { key: 'team', label: 'Ekip', icon: <Users className="w-5 h-5" />, target: 'reports', deepLink: { tab: 'Performans' } },
+    { key: 'customer', label: 'Müşteri kaynağı', icon: <PieChart className="w-5 h-5" />, target: 'reports', deepLink: { tab: 'Müşteri' } },
+    { key: 'export', label: 'Dışa aktar', icon: <FileSpreadsheet className="w-5 h-5" />, target: 'reports' },
+  ],
+  calendar: [
+    { key: 'visits', label: 'Yer gösterimi', icon: <Map className="w-5 h-5" />, target: 'calendar' },
+    { key: 'deed', label: 'Tapu randevuları', icon: <CalendarCheck className="w-5 h-5" />, target: 'calendar' },
+    { key: 'tasks', label: 'Görevler', icon: <ListChecks className="w-5 h-5" />, target: 'calendar' },
+    { key: 'team', label: 'Ekip ajandası', icon: <CalendarDays className="w-5 h-5" />, target: 'calendar' },
+    { key: 'reminders', label: 'Hatırlatmalar', icon: <Bell className="w-5 h-5" />, target: 'calendar' },
+    { key: 'sync', label: 'Senkron', icon: <RefreshCw className="w-5 h-5" />, target: 'calendar' },
+  ],
+  messages: [
+    { key: 'inbox', label: 'Gelen kutusu', icon: <Inbox className="w-5 h-5" />, target: 'messages' },
+    { key: 'active', label: 'Aktif sohbetler', icon: <MessagesSquare className="w-5 h-5" />, target: 'messages' },
+    { key: 'templates', label: 'Şablonlar', icon: <FileText className="w-5 h-5" />, target: 'messages' },
+    { key: 'auto', label: 'Otomatik yanıt', icon: <CalendarClock className="w-5 h-5" />, target: 'messages' },
+    { key: 'broadcast', label: 'Yayın gönder', icon: <Megaphone className="w-5 h-5" />, target: 'messages' },
+    { key: 'send', label: 'Yeni mesaj', icon: <Send className="w-5 h-5" />, target: 'messages' },
+  ],
+};
+
+function MiniBars({
+  title,
+  data,
+}: {
+  title: string;
+  data: Array<{ label: string; value: number; suffix?: string }>;
+}) {
+  const max = Math.max(...data.map((d) => d.value), 1);
+  return (
+    <div className="rounded-lg border border-border/40 bg-background/40 p-3">
+      <div className="mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+        {title}
+      </div>
+      <div className="flex flex-col gap-1.5">
+        {data.map((d) => (
+          <div key={d.label} className="flex items-center gap-2.5">
+            <div className="w-24 truncate text-[11px] text-foreground/75">{d.label}</div>
+            <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/[0.06]">
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-foreground/45"
+                style={{ width: `${(d.value / max) * 100}%` }}
+              />
+            </div>
+            <div className="w-16 text-right text-[11px] tabular-nums text-foreground/85">
+              {d.value.toLocaleString('tr-TR')}
+              {d.suffix ?? ''}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type AiSuggestion = {
+  label: string;
+  icon: React.ReactNode;
+  target?: string;
+  deepLink?: DeepLink;
+};
+
+const AI_STAGES = [
+  'Sorgun anlaşılıyor…',
+  'Portföy verisi taranıyor…',
+  'Sonuç hazırlanıyor…',
+];
+
+const AI_SUGGESTIONS: AiSuggestion[] = [
+  { label: 'Çanakkale · deniz manzaralı', icon: <Map className="h-3 w-3" />, target: 'listings' },
+  { label: '2.000 m² üstü villa imarlı', icon: <Layers className="h-3 w-3" />, target: 'listings' },
+  { label: 'Ayvalık zeytinlik · 6.1M altı', icon: <Sparkles className="h-3 w-3" />, target: 'listings' },
+  { label: 'Bu hafta eklenen', icon: <Sparkles className="h-3 w-3" />, target: 'listings', deepLink: { filter: 'Aktif' } },
+];
+
 const InfiniteGrid = ({
   isDark,
   onToggleTheme,
@@ -125,6 +336,14 @@ const InfiniteGrid = ({
   const [pageDeepLink, setPageDeepLink] = useState<DeepLink | null>(null);
   const [mobileDockOpen, setMobileDockOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [selectedNav, setSelectedNav] = useState<string | null>(null);
+  const [aiSearchExpanded, setAiSearchExpanded] = useState(false);
+  const [aiSearchValue, setAiSearchValue] = useState('');
+  const aiSearchRef = useRef<HTMLTextAreaElement>(null);
+  const [aiResult, setAiResult] = useState<AiAnswer | null>(null);
+  const [aiThinking, setAiThinking] = useState(false);
+  const [aiStage, setAiStage] = useState(0);
   const [pageReady, setPageReady] = useState<Record<string, boolean>>({
     overview: true,
   });
@@ -149,7 +368,7 @@ const InfiniteGrid = ({
     };
   }, [activeDock, pageReady]);
 
-  const { conversations, resetStore } = useStore();
+  const { conversations, resetStore, listings, customers, transactions } = useStore();
   const unreadCount = conversations.filter((c) => c.unread).length;
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -158,14 +377,68 @@ const InfiniteGrid = ({
     return () => window.clearInterval(id);
   }, []);
 
+  const closeNav = useCallback(() => {
+    setNavOpen(false);
+    setSelectedNav(null);
+    setAiSearchExpanded(false);
+    setAiSearchValue('');
+    setAiResult(null);
+    setAiThinking(false);
+  }, []);
+
+  const submitAiQuery = useCallback(
+    (query: string) => {
+      const q = query.trim();
+      if (!q) return;
+      setAiThinking(true);
+      setAiResult(null);
+      setAiStage(0);
+      const s1 = window.setTimeout(() => setAiStage(1), 480);
+      const s2 = window.setTimeout(() => setAiStage(2), 960);
+      const done = window.setTimeout(() => {
+        setAiResult(answerQuery(q, { listings, customers, transactions }));
+        setAiThinking(false);
+      }, 1500);
+      return () => {
+        window.clearTimeout(s1);
+        window.clearTimeout(s2);
+        window.clearTimeout(done);
+      };
+    },
+    [listings, customers, transactions],
+  );
+
+  useEffect(() => {
+    const el = aiSearchRef.current;
+    if (!el) return;
+    if (aiSearchExpanded) {
+      el.style.height = 'auto';
+      el.style.height = `${Math.min(Math.max(el.scrollHeight, 44), 160)}px`;
+    } else {
+      el.style.height = '';
+    }
+  }, [aiSearchExpanded, aiSearchValue]);
+
   useEffect(() => {
     if (!navOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setNavOpen(false);
+      if (e.key === 'Escape') {
+        if (selectedNav) setSelectedNav(null);
+        else closeNav();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navOpen]);
+  }, [navOpen, selectedNav, closeNav]);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNotifOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [notifOpen]);
 
   const [signoutOpen, setSignoutOpen] = useState(false);
 
@@ -214,32 +487,22 @@ const InfiniteGrid = ({
 
   const maskImage = useMotionTemplate`radial-gradient(${revealRadius}px circle at ${mouseX}px ${mouseY}px, black, transparent)`;
 
-  const dockPages: { key: string; alt: string; icon: React.ReactNode }[] = [
-    { key: 'overview', alt: 'Gösterge', icon: <LayoutGrid className="w-5 h-5" /> },
-    { key: 'listings', alt: 'İlanlar', icon: <Layers className="w-5 h-5" /> },
-    { key: 'customers', alt: 'Müşteriler', icon: <Users className="w-5 h-5" /> },
-    { key: 'finance', alt: 'Finans', icon: <Wallet className="w-5 h-5" /> },
-    { key: 'reports', alt: 'Raporlar', icon: <BarChart3 className="w-5 h-5" /> },
-    { key: 'calendar', alt: 'Takvim', icon: <Calendar className="w-5 h-5" /> },
-    { key: 'messages', alt: 'Mesajlar', icon: <MessageSquare className="w-5 h-5" /> },
-    { key: 'search', alt: 'Ara', icon: <Search className="w-5 h-5" /> },
-    { key: 'profile', alt: 'Profil', icon: <User className="w-5 h-5" /> },
-  ];
-
-  const navPages = dockPages.filter((p) =>
-    ['overview', 'listings', 'customers', 'finance', 'reports', 'calendar'].includes(p.key)
-  );
-
   const activePageLabel =
     dockPages.find((p) => p.key === activeDock)?.alt ?? 'Gösterge';
 
-  const dockIcons: DockIcon[] = dockPages.map((p) => ({
-    alt: p.alt,
-    label: p.alt,
-    icon: p.icon,
-    active: activeDock === p.key,
-    onClick: () => setActiveDock(p.key),
-  }));
+  const dockIcons: DockIcon[] = useMemo(
+    () =>
+      dockPages
+        .filter((p) => p.key !== 'search')
+        .map((p) => ({
+          alt: p.alt,
+          label: p.alt,
+          icon: p.icon,
+          active: activeDock === p.key,
+          onClick: () => setActiveDock(p.key),
+        })),
+    [activeDock],
+  );
 
   return (
     <div
@@ -260,12 +523,6 @@ const InfiniteGrid = ({
       >
         <GridPattern offsetX={gridOffsetX} offsetY={gridOffsetY} size={gridSize} />
       </motion.div>
-
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute right-[-20%] top-[-20%] w-[40%] h-[40%] rounded-full bg-stone-300/40 dark:bg-stone-700/25 blur-[120px]" />
-        <div className="absolute right-[10%] top-[-10%] w-[20%] h-[20%] rounded-full bg-primary/30 blur-[100px]" />
-        <div className="absolute left-[-10%] bottom-[-20%] w-[40%] h-[40%] rounded-full bg-stone-400/30 dark:bg-stone-600/20 blur-[120px]" />
-      </div>
 
       <div className="absolute bottom-6 left-6 z-30 pointer-events-auto flex flex-col items-start gap-3">
         <AnimatePresence>
@@ -495,7 +752,7 @@ const InfiniteGrid = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onClick={() => setNavOpen(false)}
+            onClick={closeNav}
             className="fixed inset-0 z-30 bg-foreground/20 backdrop-blur-sm"
             aria-hidden="true"
           />
@@ -505,8 +762,15 @@ const InfiniteGrid = ({
       <motion.div
         layout
         transition={{ duration: 0.8, ease: [0.32, 0.72, 0, 1] }}
-        animate={{ borderRadius: navOpen ? 28 : 999 }}
-        className="fixed top-4 left-1/2 z-40 pointer-events-auto overflow-hidden border border-border/70 bg-background/80 shadow-[0_8px_24px_rgba(80,60,40,0.1),0_0_16px_rgba(80,60,40,0.05)] dark:bg-stone-900/70 dark:shadow-[0_8px_24px_rgba(20,14,10,0.45),0_0_24px_rgba(20,14,10,0.22)]"
+        animate={{
+          borderRadius: navOpen ? 28 : 999,
+          opacity: notifOpen ? 0 : 1,
+          scale: notifOpen ? 0.92 : 1,
+        }}
+        className={cn(
+          'fixed top-4 left-1/2 z-40 overflow-hidden border border-border/70 bg-background/80 shadow-[0_8px_24px_rgba(80,60,40,0.1),0_0_16px_rgba(80,60,40,0.05)] dark:bg-stone-900/70 dark:shadow-[0_8px_24px_rgba(20,14,10,0.45),0_0_24px_rgba(20,14,10,0.22)]',
+          notifOpen ? 'pointer-events-none' : 'pointer-events-auto',
+        )}
         style={{
           x: '-50%',
           width: navOpen ? 'min(94vw, 580px)' : 'min(92vw, 500px)',
@@ -565,8 +829,7 @@ const InfiniteGrid = ({
                   aria-label="Bildirimler"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setActiveDock('messages');
-                    setNavOpen(false);
+                    setNotifOpen(true);
                   }}
                   className="relative flex items-center justify-center w-9 h-9 rounded-full bg-background/30 hover:bg-background/60 transition-colors"
                 >
@@ -602,7 +865,7 @@ const InfiniteGrid = ({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setNavOpen(false);
+                    closeNav();
                   }}
                   aria-label="Kapat"
                   className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-background/40 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground hover:rotate-90"
@@ -613,26 +876,30 @@ const InfiniteGrid = ({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {navPages.map((p) => {
                   const isActive = activeDock === p.key;
+                  const isSelected = selectedNav === p.key;
+                  const isDimmed = selectedNav !== null && !isSelected;
                   return (
                     <button
                       key={p.key}
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setActiveDock(p.key);
-                        setNavOpen(false);
+                        setSelectedNav((prev) => (prev === p.key ? null : p.key));
                       }}
                       className={cn(
                         'group relative flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 text-center transition-all',
-                        isActive
-                          ? 'border-foreground/60 bg-foreground/[0.08] text-foreground shadow-inner'
-                          : 'border-border/60 bg-background/40 text-foreground/85 hover:-translate-y-0.5 hover:border-foreground/40 hover:bg-foreground/[0.05]'
+                        isSelected
+                          ? 'border-foreground/70 bg-foreground/[0.10] text-foreground shadow-inner'
+                          : isActive
+                            ? 'border-foreground/60 bg-foreground/[0.08] text-foreground shadow-inner'
+                            : 'border-border/60 bg-background/40 text-foreground/85 hover:-translate-y-0.5 hover:border-foreground/40 hover:bg-foreground/[0.05]',
+                        isDimmed && 'opacity-30 hover:opacity-60'
                       )}
                     >
                       <span
                         className={cn(
                           'flex h-9 w-9 items-center justify-center rounded-xl transition-colors',
-                          isActive
+                          isSelected || isActive
                             ? 'bg-foreground/10 text-foreground'
                             : 'bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200 group-hover:bg-foreground/10'
                         )}
@@ -640,7 +907,7 @@ const InfiniteGrid = ({
                         {p.icon}
                       </span>
                       <span className="text-sm font-medium leading-none">{p.alt}</span>
-                      {isActive && (
+                      {isActive && !isSelected && (
                         <span
                           aria-hidden="true"
                           className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_currentColor]"
@@ -649,6 +916,258 @@ const InfiniteGrid = ({
                     </button>
                   );
                 })}
+              </div>
+              <AnimatePresence initial={false}>
+                {selectedNav && (
+                  <motion.div
+                    key={`sub-${selectedNav}`}
+                    initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                    animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
+                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                    transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="rounded-2xl border border-border/60 bg-background/30 p-3">
+                      <div className="mb-2 flex items-center gap-2 px-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                        <span>{navPages.find((p) => p.key === selectedNav)?.alt}</span>
+                        <span className="h-px flex-1 bg-border/50" aria-hidden="true" />
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {(subNav[selectedNav] ?? []).map((s) => (
+                          <button
+                            key={s.key}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveDock(s.target);
+                              if (s.deepLink) setPageDeepLink(s.deepLink);
+                              closeNav();
+                            }}
+                            className="group relative flex flex-col items-center justify-center gap-2 rounded-xl border border-border/50 bg-background/40 px-3 py-3 text-center text-foreground/85 transition-all hover:-translate-y-0.5 hover:border-foreground/40 hover:bg-foreground/[0.05]"
+                          >
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200 group-hover:bg-foreground/10">
+                              {s.icon}
+                            </span>
+                            <span className="text-[13px] font-medium leading-none">{s.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div className="mt-1 border-t border-border/60 pt-3">
+                <motion.div
+                  animate={
+                    aiThinking
+                      ? {
+                          boxShadow: [
+                            '0 0 0 0 rgba(99,102,241,0)',
+                            '0 0 0 6px rgba(99,102,241,0.18), 0 0 24px 2px rgba(99,102,241,0.25)',
+                            '0 0 0 0 rgba(99,102,241,0)',
+                          ],
+                        }
+                      : { boxShadow: '0 0 0 0 rgba(0,0,0,0)' }
+                  }
+                  transition={{ duration: 1.6, repeat: aiThinking ? Infinity : 0, ease: 'easeInOut' }}
+                  className={cn(
+                    'relative overflow-hidden rounded-xl border bg-background/40 transition-colors duration-200',
+                    aiThinking
+                      ? 'border-indigo-400/60 dark:border-indigo-300/60'
+                      : aiSearchExpanded
+                        ? 'border-foreground/50 bg-background/60'
+                        : 'border-border/60',
+                  )}
+                >
+                  {aiThinking && (
+                    <motion.div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 -z-0 rounded-xl"
+                      style={{
+                        background:
+                          'conic-gradient(from 0deg, transparent 0deg, rgba(129,140,248,0.45) 60deg, transparent 140deg, rgba(168,85,247,0.4) 220deg, transparent 320deg)',
+                      }}
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+                    />
+                  )}
+                  <div className="relative z-10 flex items-start gap-2 px-3 py-2">
+                    <motion.span
+                      className="mt-0.5 flex h-4 w-4 flex-none items-center justify-center"
+                      animate={
+                        aiThinking
+                          ? { rotate: 360, scale: [1, 1.2, 1] }
+                          : { rotate: 0, scale: 1 }
+                      }
+                      transition={
+                        aiThinking
+                          ? {
+                              rotate: { duration: 1.8, repeat: Infinity, ease: 'linear' },
+                              scale: { duration: 0.9, repeat: Infinity, ease: 'easeInOut' },
+                            }
+                          : { duration: 0.2 }
+                      }
+                    >
+                      <Sparkles
+                        className={cn(
+                          'h-4 w-4 transition-colors',
+                          aiThinking ? 'text-indigo-400 drop-shadow-[0_0_4px_rgba(129,140,248,0.7)]' : 'text-muted-foreground',
+                        )}
+                      />
+                    </motion.span>
+                    <textarea
+                      ref={aiSearchRef}
+                      value={aiSearchValue}
+                      onChange={(e) => setAiSearchValue(e.target.value)}
+                      onFocus={() => setAiSearchExpanded(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          e.stopPropagation();
+                          if (aiSearchExpanded) {
+                            setAiSearchExpanded(false);
+                            (e.target as HTMLTextAreaElement).blur();
+                          }
+                        } else if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          submitAiQuery(aiSearchValue);
+                        }
+                      }}
+                      placeholder="Ne arıyorsun?... örn. 'Çanakkale'de deniz manzaralı'"
+                      rows={aiSearchExpanded ? 2 : 1}
+                      className="flex-1 min-w-0 resize-none overflow-hidden border-0 bg-transparent text-sm leading-snug placeholder:text-muted-foreground/80 focus:outline-none focus:ring-0"
+                    />
+                    {aiSearchExpanded && (
+                      <>
+                        <kbd className="hidden sm:inline-flex h-6 items-center gap-1 rounded-md border border-border/60 bg-background/60 px-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                          ⌘ K
+                        </kbd>
+                        <button
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => submitAiQuery(aiSearchValue)}
+                          aria-label="Gönder"
+                          className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-85 disabled:opacity-40"
+                          disabled={!aiSearchValue.trim() || aiThinking}
+                        >
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <AnimatePresence initial={false} mode="wait">
+                    {aiSearchExpanded && (aiResult || aiThinking) ? (
+                      <motion.div
+                        key="ai-result"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="border-t border-border/40 px-3 py-3">
+                          {aiThinking ? (
+                            <div className="flex flex-col gap-3">
+                              <div className="flex items-center gap-2.5">
+                                <span className="relative flex h-5 w-5 flex-none items-center justify-center">
+                                  <span className="absolute inset-0 animate-ping rounded-full bg-indigo-400/40" />
+                                  <span className="relative h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.9)]" />
+                                </span>
+                                <AnimatePresence mode="wait">
+                                  <motion.span
+                                    key={aiStage}
+                                    initial={{ opacity: 0, y: 4 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -4 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="text-[12px] font-medium tracking-tight text-foreground/90"
+                                  >
+                                    {AI_STAGES[aiStage]}
+                                  </motion.span>
+                                </AnimatePresence>
+                              </div>
+                              <div className="relative h-1 overflow-hidden rounded-full bg-foreground/[0.06]">
+                                <motion.div
+                                  className="absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-r from-transparent via-indigo-400 to-transparent"
+                                  animate={{ x: ['-110%', '320%'] }}
+                                  transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                                />
+                              </div>
+                              <div className="flex flex-col gap-1.5">
+                                {[68, 92, 78, 56].map((w, i) => (
+                                  <div
+                                    key={i}
+                                    className="relative h-2 overflow-hidden rounded-full bg-foreground/[0.05]"
+                                    style={{ width: `${w}%` }}
+                                  >
+                                    <motion.div
+                                      className="absolute inset-0 bg-gradient-to-r from-transparent via-foreground/15 to-transparent"
+                                      animate={{ x: ['-100%', '200%'] }}
+                                      transition={{
+                                        duration: 1.6,
+                                        repeat: Infinity,
+                                        ease: 'easeInOut',
+                                        delay: i * 0.18,
+                                      }}
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          ) : aiResult ? (
+                            <div className="flex flex-col gap-3">
+                              <p className="text-[13px] leading-relaxed text-foreground/90">{aiResult.text}</p>
+                              {aiResult.chart && <MiniBars title={aiResult.chart.title} data={aiResult.chart.data} />}
+                              <div className="flex justify-end">
+                                <button
+                                  type="button"
+                                  onMouseDown={(e) => e.preventDefault()}
+                                  onClick={() => {
+                                    setAiResult(null);
+                                    setAiSearchValue('');
+                                    aiSearchRef.current?.focus();
+                                  }}
+                                  className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
+                                >
+                                  Yeni soru
+                                </button>
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                      </motion.div>
+                    ) : aiSearchExpanded ? (
+                      <motion.div
+                        key="ai-suggestions"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="flex flex-nowrap gap-1.5 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                          {AI_SUGGESTIONS.map((s) => (
+                            <button
+                              key={s.label}
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                setAiSearchValue(s.label);
+                                submitAiQuery(s.label);
+                              }}
+                              className="group inline-flex flex-none items-center gap-1.5 rounded-full border border-border/40 bg-transparent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground/45 transition-colors hover:border-foreground/40 hover:bg-foreground/[0.05] hover:text-foreground/85"
+                            >
+                              <span className="opacity-70 group-hover:opacity-100">
+                                {s.icon}
+                              </span>
+                              <span className="whitespace-nowrap">{s.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
+                </motion.div>
               </div>
             </motion.div>
           )}
@@ -702,7 +1221,134 @@ const InfiniteGrid = ({
         />
       )}
 
-      <AtomButton onClick={() => setAssistantOpen(true)} />
+      <AnimatePresence>
+        {notifOpen && (
+          <motion.div
+            key="notif-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setNotifOpen(false)}
+            className="fixed inset-0 z-30 bg-foreground/20 backdrop-blur-sm"
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {notifOpen && (
+          <motion.div
+            key="notif-modal"
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Bildirimler"
+            className="fixed left-1/2 top-4 z-40 w-[min(94vw,580px)] overflow-hidden rounded-[28px] border border-border/70 bg-background/80 shadow-[0_8px_24px_rgba(80,60,40,0.1),0_0_16px_rgba(80,60,40,0.05)] dark:bg-stone-900/70 dark:shadow-[0_8px_24px_rgba(20,14,10,0.45),0_0_24px_rgba(20,14,10,0.22)]"
+            style={{
+              x: '-50%',
+              transformOrigin: 'top right',
+              backdropFilter: 'blur(14px) saturate(180%)',
+              WebkitBackdropFilter: 'blur(14px) saturate(180%)',
+            }}
+          >
+            <div className="flex flex-col px-5 py-4 gap-3">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-border/60">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h2 className="text-base font-semibold text-foreground leading-none">
+                    Bildirimler
+                  </h2>
+                  {unreadCount > 0 && (
+                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1.5 font-mono text-[10px] font-medium tabular-nums text-white dark:bg-red-400 dark:text-stone-900">
+                      {unreadCount}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setNotifOpen(false)}
+                  aria-label="Kapat"
+                  className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-background/40 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground hover:rotate-90"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto pr-1">
+                {conversations.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+                    <Bell className="h-8 w-8 text-muted-foreground/60" />
+                    <p className="text-sm text-muted-foreground">Henüz bildirim yok</p>
+                  </div>
+                ) : (
+                  [...conversations]
+                    .sort((a, b) => Number(b.unread) - Number(a.unread))
+                    .slice(0, 10)
+                    .map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => {
+                          setNotifOpen(false);
+                          setActiveDock('messages');
+                        }}
+                        className={cn(
+                          'group flex items-start gap-3 rounded-xl border px-3 py-2.5 text-left transition-all hover:-translate-y-0.5',
+                          c.unread
+                            ? 'border-foreground/20 bg-foreground/[0.04] hover:bg-foreground/[0.07]'
+                            : 'border-transparent hover:border-border/60 hover:bg-foreground/[0.03]',
+                        )}
+                      >
+                        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-stone-700/10 text-[12px] font-semibold uppercase text-stone-700 dark:bg-stone-200/10 dark:text-stone-200">
+                          {c.name
+                            .split(' ')
+                            .map((s) => s[0])
+                            .slice(0, 2)
+                            .join('')}
+                        </span>
+                        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-sm font-medium text-foreground">
+                              {c.name}
+                            </span>
+                            <span className="flex flex-none items-center gap-1.5 text-[11px] tabular-nums text-muted-foreground">
+                              {c.time}
+                              {c.unread && (
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_6px_currentColor]" />
+                              )}
+                            </span>
+                          </div>
+                          <span className={cn(
+                            'truncate text-[12px] leading-snug',
+                            c.unread ? 'text-foreground/85' : 'text-muted-foreground',
+                          )}>
+                            {c.last}
+                          </span>
+                        </div>
+                      </button>
+                    ))
+                )}
+              </div>
+              {conversations.length > 0 && (
+                <div className="border-t border-border/60 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifOpen(false);
+                      setActiveDock('messages');
+                    }}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+                  >
+                    Tüm mesajları aç
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AssistantModal
         open={assistantOpen}
@@ -789,37 +1435,68 @@ const InfiniteGrid = ({
           >
             {activeDock === 'overview' && <DashboardHome onNavigate={setActiveDock} />}
             {activeDock === 'listings' && (
-              <ListingsPage
-                key={pageDeepLink ? `listings-${JSON.stringify(pageDeepLink)}` : 'listings-default'}
-                initial={pageDeepLink as ListingsDeepLink | null}
-              />
+              <Suspense fallback={<ListingsSkeleton />}>
+                <ListingsPage
+                  key={pageDeepLink ? `listings-${JSON.stringify(pageDeepLink)}` : 'listings-default'}
+                  initial={pageDeepLink as ListingsDeepLink | null}
+                />
+              </Suspense>
             )}
             {activeDock === 'customers' && (
-              <CustomersPage
-                key={pageDeepLink ? `customers-${JSON.stringify(pageDeepLink)}` : 'customers-default'}
-                initial={pageDeepLink as CustomersDeepLink | null}
-              />
+              <Suspense fallback={<CustomersSkeleton />}>
+                <CustomersPage
+                  key={pageDeepLink ? `customers-${JSON.stringify(pageDeepLink)}` : 'customers-default'}
+                  initial={pageDeepLink as CustomersDeepLink | null}
+                />
+              </Suspense>
             )}
             {activeDock === 'finance' && (
-              <FinancePage
-                key={pageDeepLink ? `finance-${JSON.stringify(pageDeepLink)}` : 'finance-default'}
-                initial={pageDeepLink as FinanceDeepLink | null}
-              />
+              <Suspense fallback={<FinanceSkeleton />}>
+                <FinancePage
+                  key={pageDeepLink ? `finance-${JSON.stringify(pageDeepLink)}` : 'finance-default'}
+                  initial={pageDeepLink as FinanceDeepLink | null}
+                />
+              </Suspense>
             )}
             {activeDock === 'reports' && (
-              <ReportsPage
-                key={pageDeepLink ? `reports-${JSON.stringify(pageDeepLink)}` : 'reports-default'}
-                initial={pageDeepLink as ReportsDeepLink | null}
-              />
+              <Suspense fallback={<ReportsSkeleton />}>
+                <ReportsPage
+                  key={pageDeepLink ? `reports-${JSON.stringify(pageDeepLink)}` : 'reports-default'}
+                  initial={pageDeepLink as ReportsDeepLink | null}
+                />
+              </Suspense>
             )}
-            {activeDock === 'calendar' && <CalendarPage />}
-            {activeDock === 'messages' && <MessagesPage />}
-            {activeDock === 'search' && <SearchPage />}
+            {activeDock === 'sales' && (
+              <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-6 text-center">
+                <Handshake className="h-10 w-10 text-muted-foreground" />
+                <h2 className="text-xl font-semibold">Satış Süreci</h2>
+                <p className="max-w-md text-sm text-muted-foreground">
+                  Teklifler, görüşme aşamaları ve sözleşme takibi bu modülde olacak. Yakında.
+                </p>
+              </div>
+            )}
+            {activeDock === 'calendar' && (
+              <Suspense fallback={<CalendarSkeleton />}>
+                <CalendarPage />
+              </Suspense>
+            )}
+            {activeDock === 'messages' && (
+              <Suspense fallback={<MessagesSkeleton />}>
+                <MessagesPage />
+              </Suspense>
+            )}
+            {activeDock === 'search' && (
+              <Suspense fallback={<SearchSkeleton />}>
+                <SearchPage />
+              </Suspense>
+            )}
             {activeDock === 'profile' && (
-              <ProfilePage
-                key={pageDeepLink ? `profile-${JSON.stringify(pageDeepLink)}` : 'profile-default'}
-                initial={pageDeepLink as ProfileDeepLink | null}
-              />
+              <Suspense fallback={<ProfileSkeleton />}>
+                <ProfilePage
+                  key={pageDeepLink ? `profile-${JSON.stringify(pageDeepLink)}` : 'profile-default'}
+                  initial={pageDeepLink as ProfileDeepLink | null}
+                />
+              </Suspense>
             )}
           </motion.div>
         )}

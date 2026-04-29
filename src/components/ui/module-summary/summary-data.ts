@@ -19,7 +19,6 @@ function deterministicSeries(seed: number, len = 12, min = 4, max = 20): number[
   return out;
 }
 
-// TODO: derive from real payment data once transaction.paymentMethod is available
 const FINANCE_PAYMENT_DISTRIBUTION: DistributionCardData = {
   type: "distribution",
   rows: [

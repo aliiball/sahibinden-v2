@@ -14,7 +14,7 @@ export type SummaryEntryId =
   | "reports"
   | "profile";
 
-export type PageTarget =
+type PageTarget =
   | "listings"
   | "customers"
   | "finance"

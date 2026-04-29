@@ -8,12 +8,12 @@ import {
   YAxis,
 } from "recharts";
 
-export interface RevenueLineDatum {
+interface RevenueLineDatum {
   month: string;
   value: number;
 }
 
-export interface RevenueLineChartProps {
+interface RevenueLineChartProps {
   data: RevenueLineDatum[];
   formatValue?: (value: number) => string;
   height?: number;

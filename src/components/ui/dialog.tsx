@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export interface DialogProps {
+interface DialogProps {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
@@ -99,7 +99,7 @@ export function Dialog({
   );
 }
 
-export interface FieldProps {
+interface FieldProps {
   label: string;
   hint?: string;
   children: ReactNode;

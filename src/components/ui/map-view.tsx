@@ -11,7 +11,7 @@ declare global {
   }
 }
 
-export interface MapViewProps {
+interface MapViewProps {
   listings: Listing[];
   onOpen?: (id: string) => void;
   height?: number;

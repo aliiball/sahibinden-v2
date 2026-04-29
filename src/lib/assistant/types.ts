@@ -53,20 +53,3 @@ export interface AssistantResponse {
   text: string;
   blocks: AssistantBlock[];
 }
-
-export interface AssistantChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  text: string;
-  blocks?: AssistantBlock[];
-  intent?: IntentName;
-  createdAt: string;
-}
-
-export interface AssistantSession {
-  id: string;
-  title: string;
-  createdAt: string;
-  updatedAt: string;
-  messages: AssistantChatMessage[];
-}
