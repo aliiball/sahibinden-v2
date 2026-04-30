@@ -56,9 +56,9 @@ export function AssistantModal({ open, onClose, onPickModule }: Props) {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="pointer-events-none absolute inset-0">
-              <div className="absolute -left-[10%] -top-[10%] h-[50%] w-[50%] rounded-full bg-stone-300/25 blur-[100px] dark:bg-stone-700/20" />
-              <div className="absolute -bottom-[15%] -right-[10%] h-[55%] w-[55%] rounded-full bg-stone-400/20 blur-[110px] dark:bg-stone-600/15" />
-              <div className="absolute right-[20%] top-[5%] h-[30%] w-[30%] rounded-full bg-stone-200/20 blur-[90px] dark:bg-stone-800/15" />
+              <div className="absolute -left-[10%] -top-[10%] h-[50%] w-[50%] r-chip bg-stone-300/25 blur-[100px] dark:bg-stone-700/20" />
+              <div className="absolute -bottom-[15%] -right-[10%] h-[55%] w-[55%] r-chip bg-stone-400/20 blur-[110px] dark:bg-stone-600/15" />
+              <div className="absolute right-[20%] top-[5%] h-[30%] w-[30%] r-chip bg-stone-200/20 blur-[90px] dark:bg-stone-800/15" />
             </div>
 
             <div className="relative flex items-end justify-between gap-6 border-b border-border/60 px-7 pb-4 pt-5">
@@ -67,7 +67,7 @@ export function AssistantModal({ open, onClose, onPickModule }: Props) {
                   <button
                     type="button"
                     onClick={() => setMode('modules')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-background/40 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] backdrop-blur-md transition-colors hover:bg-background/70"
+                    className="inline-flex items-center gap-1.5 r-control border border-border/60 bg-background/40 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] backdrop-blur-md transition-colors hover:bg-background/70"
                   >
                     <ArrowLeft className="h-3 w-3" />
                     Modüller

@@ -144,7 +144,7 @@ export function DashboardHome({ onNavigate }: DashboardHomeProps = {}) {
             <span className="tabular-nums">{lastUpdate}</span>
           </p>
         </div>
-        <div className="hidden items-center gap-2 rounded-full border border-border/60 bg-background/40 px-3 py-1.5 backdrop-blur-md md:flex">
+        <div className="hidden items-center gap-2 r-chip border border-border/60 bg-background/40 px-3 py-1.5 backdrop-blur-md md:flex">
           <Sparkles className="h-3.5 w-3.5 text-stone-700 dark:text-stone-300" />
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             AI özet hazır
@@ -177,7 +177,7 @@ export function DashboardHome({ onNavigate }: DashboardHomeProps = {}) {
               </CardTitle>
               <CardDescription>Son 6 ay · ₺ milyon</CardDescription>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/40 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-stone-700 dark:text-stone-300">
+            <span className="inline-flex items-center gap-1 r-chip border border-border/60 bg-background/40 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-stone-700 dark:text-stone-300">
               <TrendingUp className="h-3 w-3" />
               +18.2%
             </span>
@@ -326,10 +326,10 @@ export function DashboardHome({ onNavigate }: DashboardHomeProps = {}) {
                 <span
                   className={
                     a.tone === "accent"
-                      ? "h-1.5 w-1.5 flex-none translate-y-1.5 rounded-full bg-stone-800 dark:bg-stone-200"
+                      ? "h-1.5 w-1.5 flex-none translate-y-1.5 r-chip bg-stone-800 dark:bg-stone-200"
                       : a.tone === "success"
-                      ? "h-1.5 w-1.5 flex-none translate-y-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
-                      : "h-1.5 w-1.5 flex-none translate-y-1.5 rounded-full bg-muted-foreground/40"
+                      ? "h-1.5 w-1.5 flex-none translate-y-1.5 r-chip bg-emerald-600 dark:bg-emerald-400"
+                      : "h-1.5 w-1.5 flex-none translate-y-1.5 r-chip bg-muted-foreground/40"
                   }
                 />
                 <span className="flex-1 text-xs text-foreground/80">

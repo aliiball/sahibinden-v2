@@ -186,13 +186,13 @@ export function CustomersPage({ initial }: CustomersPageProps) {
             onClick={() => setFilter(s.label)}
             className={
               filter === s.label
-                ? "inline-flex items-center gap-2 rounded-full border border-foreground/40 bg-foreground/10 px-3 py-1.5 text-xs font-medium"
-                : "inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/30 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-background/60"
+                ? "inline-flex items-center gap-2 r-chip border border-foreground/40 bg-foreground/10 px-3 py-1.5 text-xs font-medium"
+                : "inline-flex items-center gap-2 r-chip border border-border/60 bg-background/30 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-background/60"
             }
           >
             {s.label !== "Tümü" && (
               <span
-                className={`h-1.5 w-1.5 rounded-full ${segmentDot[s.label as CustomerSegment]}`}
+                className={`h-1.5 w-1.5 r-chip ${segmentDot[s.label as CustomerSegment]}`}
               />
             )}
             {s.label}
@@ -291,10 +291,10 @@ export function CustomersPage({ initial }: CustomersPageProps) {
                     <span
                       className={
                         c.segment === "Sıcak"
-                          ? "justify-self-end rounded-full border border-amber-600/30 bg-amber-600/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300"
+                          ? "justify-self-end r-chip border border-amber-600/30 bg-amber-600/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300"
                           : c.segment === "Ilık"
-                          ? "justify-self-end rounded-full border border-stone-500/30 bg-stone-500/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-stone-700 dark:text-stone-300"
-                          : "justify-self-end rounded-full border border-border/60 bg-background/40 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground"
+                          ? "justify-self-end r-chip border border-stone-500/30 bg-stone-500/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-stone-700 dark:text-stone-300"
+                          : "justify-self-end r-chip border border-border/60 bg-background/40 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground"
                       }
                     >
                       {c.segment}

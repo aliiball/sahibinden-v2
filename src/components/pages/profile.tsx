@@ -127,7 +127,7 @@ export function ProfilePage({ initial }: ProfilePageProps = {}) {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <Card>
           <CardContent className="flex flex-col items-center gap-3 p-6 text-center">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-border/60 bg-stone-700/10 text-2xl font-medium text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
+            <div className="flex h-20 w-20 items-center justify-center r-chip border border-border/60 bg-stone-700/10 text-2xl font-medium text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
               {profile.name.charAt(0)}
             </div>
             <div>
@@ -137,10 +137,10 @@ export function ProfilePage({ initial }: ProfilePageProps = {}) {
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-1.5">
-              <span className="rounded-full border border-border/60 bg-background/40 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              <span className="r-chip border border-border/60 bg-background/40 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                 Sahibinden Pro
               </span>
-              <span className="rounded-full border border-emerald-700/30 bg-emerald-700/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
+              <span className="r-chip border border-emerald-700/30 bg-emerald-700/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
                 Aktif
               </span>
             </div>
@@ -196,7 +196,7 @@ export function ProfilePage({ initial }: ProfilePageProps = {}) {
                   onClick={() => setOpenShortcut(s.id)}
                   className="scroll-mt-24 flex items-start gap-3 rounded-xl border border-border/40 bg-background/30 p-3 text-left transition-colors hover:bg-background/60 hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-500/40"
                 >
-                  <div className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
+                  <div className="flex h-9 w-9 flex-none items-center justify-center r-control bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -225,7 +225,7 @@ export function ProfilePage({ initial }: ProfilePageProps = {}) {
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-medium">{s.device}</p>
                   {s.current && (
-                    <span className="rounded-full border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
+                    <span className="r-chip border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
                       Bu cihaz
                     </span>
                   )}

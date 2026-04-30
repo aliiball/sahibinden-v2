@@ -172,8 +172,8 @@ export function ListingsPage({ initial }: ListingsPageProps = {}) {
               aria-label="Tablo görünümü"
               className={
                 view === "table"
-                  ? "inline-flex items-center gap-1.5 rounded-lg bg-foreground px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-background"
-                  : "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
+                  ? "inline-flex items-center gap-1.5 r-control bg-foreground px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-background"
+                  : "inline-flex items-center gap-1.5 r-control px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
               }
             >
               <Rows3 className="h-3.5 w-3.5" />
@@ -185,8 +185,8 @@ export function ListingsPage({ initial }: ListingsPageProps = {}) {
               aria-label="Harita görünümü"
               className={
                 view === "map"
-                  ? "inline-flex items-center gap-1.5 rounded-lg bg-foreground px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-background"
-                  : "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
+                  ? "inline-flex items-center gap-1.5 r-control bg-foreground px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-background"
+                  : "inline-flex items-center gap-1.5 r-control px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
               }
             >
               <MapIcon className="h-3.5 w-3.5" />
@@ -230,8 +230,8 @@ export function ListingsPage({ initial }: ListingsPageProps = {}) {
             onClick={() => setFilter(f.label)}
             className={
               filter === f.label
-                ? "inline-flex items-center gap-2 rounded-full border border-foreground/40 bg-foreground/10 px-3 py-1.5 text-xs font-medium"
-                : "inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/30 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-background/60"
+                ? "inline-flex items-center gap-2 r-chip border border-foreground/40 bg-foreground/10 px-3 py-1.5 text-xs font-medium"
+                : "inline-flex items-center gap-2 r-chip border border-border/60 bg-background/30 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-background/60"
             }
           >
             {f.label}
@@ -353,10 +353,10 @@ export function ListingsPage({ initial }: ListingsPageProps = {}) {
                     <span
                       className={
                         l.status === "Aktif"
-                          ? "justify-self-end rounded-full border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300"
+                          ? "justify-self-end r-chip border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300"
                           : l.status === "Taslak"
-                          ? "justify-self-end rounded-full border border-amber-600/30 bg-amber-600/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300"
-                          : "justify-self-end rounded-full border border-border/60 bg-background/40 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground"
+                          ? "justify-self-end r-chip border border-amber-600/30 bg-amber-600/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300"
+                          : "justify-self-end r-chip border border-border/60 bg-background/40 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground"
                       }
                     >
                       {l.status}

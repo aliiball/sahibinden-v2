@@ -5,7 +5,7 @@ export function ProfileSkeleton() {
   return (
     <PageSkeletonShell>
       <div className="mb-8 rounded-xl border border-border/60 bg-background/40 p-6 flex flex-col md:flex-row items-start md:items-center gap-4">
-        <div className="h-20 w-20 rounded-full bg-foreground/[0.10]" />
+        <div className="h-20 w-20 r-chip bg-foreground/[0.10]" />
         <div className="flex-1 space-y-2">
           <div className="h-5 w-48 rounded bg-foreground/[0.10]" />
           <div className="h-3 w-64 rounded bg-foreground/[0.06]" />

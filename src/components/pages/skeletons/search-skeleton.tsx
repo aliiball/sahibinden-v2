@@ -14,7 +14,7 @@ export function SearchSkeleton() {
             key={i}
             className="rounded-xl border border-border/60 bg-background/40 p-4 space-y-3"
           >
-            <div className="h-32 rounded-lg bg-foreground/[0.06]" />
+            <div className="h-32 r-control bg-foreground/[0.06]" />
             <div className="h-4 w-3/4 rounded bg-foreground/[0.10]" />
             <div className="h-3 w-1/2 rounded bg-foreground/[0.06]" />
             <div className="flex items-center gap-2">

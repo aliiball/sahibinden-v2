@@ -102,7 +102,7 @@ export function SearchPage() {
             <button
               type="submit"
               aria-label="Ara"
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-foreground text-background shadow-sm transition-opacity hover:opacity-90"
+              className="flex h-9 w-9 items-center justify-center r-control bg-foreground text-background shadow-sm transition-opacity hover:opacity-90"
             >
               <SearchIcon className="h-4 w-4" />
             </button>
@@ -113,7 +113,7 @@ export function SearchPage() {
                 key={q}
                 type="button"
                 onClick={() => setQuery(q)}
-                className="rounded-full border border-border/60 bg-background/30 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-stone-700/40 dark:hover:border-stone-300/40 hover:text-foreground"
+                className="r-chip border border-border/60 bg-background/30 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-stone-700/40 dark:hover:border-stone-300/40 hover:text-foreground"
               >
                 {q}
               </button>
@@ -209,7 +209,7 @@ export function SearchPage() {
                             </p>
                             <div className="mt-2 flex items-center justify-between">
                               {r.tag ? (
-                                <span className="rounded-full border border-border/60 bg-background/40 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                                <span className="r-chip border border-border/60 bg-background/40 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground">
                                   {r.tag}
                                 </span>
                               ) : (

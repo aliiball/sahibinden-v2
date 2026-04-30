@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { squircleStyle } from "@/lib/squircle-style";
 import { MiniChart } from "@/components/ui/mini-chart";
 import type {
   CardData,
@@ -19,6 +20,25 @@ const SLOT_CLASS: Record<SummaryCard["slot"], string> = {
   "mini-b": "slot-mini-b",
 };
 
+/**
+ * FAZ 4 — Bento card migration.
+ *
+ * Concentricity:
+ *   outer radius   = --radius-container (16px) — was r-container (Tailwind 16px) → ZERO visual delta
+ *   outer padding  = p-5 (20px)
+ *   strict inner   = radiusInner(16, 20) = 0 (children should be sharp)
+ *
+ * Inner radii kept (artistic license, NOT strict concentricity — documented):
+ *   - status dot, pill badges → r-chip (chip-tier, off-scale)
+ *   - shortcut icon container → rounded-xl (12px on 48px square; design choice
+ *     for icon affordance; strict math would yield 0)
+ *
+ * Squircle equivalent: inline style emits the same CSS pattern Squircle
+ * component does. motion.button + framer-motion props don't compose cleanly
+ * with the React Squircle wrapper.
+ */
+const cardRadiusStyle = squircleStyle("container");
+
 interface BentoCardProps {
   card: SummaryCard;
   index: number;
@@ -36,14 +56,16 @@ export function BentoCard({ card, index, onClick }: BentoCardProps) {
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
       aria-label={`${card.title.lead} ${card.title.accent} kartı, tıklayınca ilgili görünüme git`}
+      data-squircle=""
+      style={cardRadiusStyle}
       className={cn(
         SLOT_CLASS[card.slot],
-        "group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border/40 bg-background/30 p-5 text-left backdrop-blur-md transition-colors hover:border-border/70 hover:bg-background/45",
+        "group relative flex flex-col gap-3 overflow-hidden border border-border/40 bg-background/30 p-5 text-left backdrop-blur-md transition-colors hover:border-border/70 hover:bg-background/45",
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="size-1.5 rounded-full bg-emerald-500/70" />
+          <span className="size-1.5 r-chip bg-emerald-500/70" />
           <h3 className="font-serif text-xl font-light tracking-tight">
             {card.title.lead}{" "}
             <span className="font-medium italic">{card.title.accent}</span>
@@ -176,7 +198,7 @@ function ListBody({ data }: { data: ListCardData }) {
           {item.pill && (
             <span
               className={cn(
-                "rounded-full border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em]",
+                "r-chip border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em]",
                 item.pill.tone === "success"
                   ? "border-emerald-700/30 bg-emerald-700/10 text-emerald-700 dark:text-emerald-300"
                   : item.pill.tone === "warning"

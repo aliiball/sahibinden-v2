@@ -49,7 +49,7 @@ export function ChatComposer({
       }}
       className="px-4 pb-4 pt-2"
     >
-      <div className="rounded-2xl border border-border/70 bg-card/50 shadow-sm backdrop-blur-md transition focus-within:border-border focus-within:shadow-md">
+      <div className="r-container border border-border/70 bg-card/50 shadow-sm backdrop-blur-md transition focus-within:border-border focus-within:shadow-md">
         <div className="flex items-end gap-3 px-4 pt-3 pb-3">
           <Sparkles className="mt-2 h-4 w-4 flex-none text-stone-700 dark:text-stone-300" />
           <textarea
@@ -73,7 +73,7 @@ export function ChatComposer({
           <button
             type="submit"
             aria-label="Gönder"
-            className="mb-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm transition-opacity hover:opacity-90"
+            className="mb-0.5 flex h-9 w-9 flex-none items-center justify-center r-chip bg-accent text-accent-foreground shadow-sm transition-opacity hover:opacity-90"
           >
             <ArrowRight className="h-4 w-4" />
           </button>
@@ -88,7 +88,7 @@ export function ChatComposer({
                   key={chip}
                   type="button"
                   onClick={() => onSubmit(chip)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-border hover:bg-muted/60 hover:text-foreground"
+                  className="inline-flex items-center gap-1.5 r-chip border border-border/60 bg-card/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-border hover:bg-muted/60 hover:text-foreground"
                 >
                   <span aria-hidden className="text-stone-600/70 dark:text-stone-400/70">
                     ✦

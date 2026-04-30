@@ -273,7 +273,7 @@ function MiniBars({
 }) {
   const max = Math.max(...data.map((d) => d.value), 1);
   return (
-    <div className="rounded-lg border border-border/40 bg-background/40 p-3">
+    <div className="r-control border border-border/40 bg-background/40 p-3">
       <div className="mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
         {title}
       </div>
@@ -281,9 +281,9 @@ function MiniBars({
         {data.map((d) => (
           <div key={d.label} className="flex items-center gap-2.5">
             <div className="w-24 truncate text-[11px] text-foreground/75">{d.label}</div>
-            <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/[0.06]">
+            <div className="relative h-1.5 flex-1 overflow-hidden r-chip bg-foreground/[0.06]">
               <div
-                className="absolute inset-y-0 left-0 rounded-full bg-foreground/45"
+                className="absolute inset-y-0 left-0 r-chip bg-foreground/45"
                 style={{ width: `${(d.value / max) * 100}%` }}
               />
             </div>
@@ -617,7 +617,7 @@ const InfiniteGrid = ({
                   onClick={goToProfile}
                   className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-foreground/[0.06] border-b border-border/60"
                 >
-                  <div className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-stone-700/10 text-sm font-semibold text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
+                  <div className="flex h-9 w-9 flex-none items-center justify-center r-chip bg-stone-700/10 text-sm font-semibold text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
                     T
                   </div>
                   <div className="min-w-0 flex-1">
@@ -635,7 +635,7 @@ const InfiniteGrid = ({
                     role="menuitemcheckbox"
                     aria-checked={isDark}
                     onClick={onToggleTheme}
-                    className="group flex items-start gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-foreground/[0.06]"
+                    className="group flex items-start gap-3 r-control p-2.5 text-left transition-colors hover:bg-foreground/[0.06]"
                   >
                     <div className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
                       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -649,13 +649,13 @@ const InfiniteGrid = ({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'mt-1 flex h-4 w-7 flex-none items-center rounded-full border border-border/70 px-0.5 transition-colors',
+                        'mt-1 flex h-4 w-7 flex-none items-center r-chip border border-border/70 px-0.5 transition-colors',
                         isDark ? 'bg-foreground/80 justify-end' : 'bg-background/40 justify-start'
                       )}
                     >
                       <span
                         className={cn(
-                          'h-3 w-3 rounded-full transition-colors',
+                          'h-3 w-3 r-chip transition-colors',
                           isDark ? 'bg-background' : 'bg-foreground/70'
                         )}
                       />
@@ -688,7 +688,7 @@ const InfiniteGrid = ({
           aria-label={accountOpen ? 'Kısayolları kapat' : 'Kısayolları aç'}
           aria-expanded={accountOpen}
           aria-haspopup="menu"
-          className="w-11 h-11 rounded-full bg-background/80 backdrop-blur-md border border-border shadow-lg flex items-center justify-center text-foreground hover:bg-background transition-colors"
+          className="w-11 h-11 r-chip bg-background/80 backdrop-blur-md border border-border shadow-lg flex items-center justify-center text-foreground hover:bg-background transition-colors"
         >
           <AnimatePresence mode="wait" initial={false}>
             {accountOpen ? (
@@ -774,7 +774,7 @@ const InfiniteGrid = ({
           scale: notifOpen ? 0.92 : 1,
         }}
         className={cn(
-          'fixed top-4 left-1/2 z-40 overflow-hidden rounded-full',
+          'fixed top-4 left-1/2 z-40 overflow-hidden r-chip',
           'border border-border/70 bg-background/80 shadow-[0_8px_24px_rgba(80,60,40,0.1),0_0_16px_rgba(80,60,40,0.05)] dark:bg-stone-900/70 dark:shadow-[0_8px_24px_rgba(20,14,10,0.45),0_0_24px_rgba(20,14,10,0.22)]',
           notifOpen || (canHover && navOpen) ? 'pointer-events-none' : 'pointer-events-auto',
         )}
@@ -845,11 +845,11 @@ const InfiniteGrid = ({
                 <span
                   ref={statusContentRef}
                   aria-label={`Şu an: ${activePageLabel}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/30 pl-2 pr-2.5 py-1.5 backdrop-blur-md whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 r-chip border border-border/60 bg-background/30 pl-2 pr-2.5 py-1.5 backdrop-blur-md whitespace-nowrap"
                 >
                   <span className="relative flex h-1.5 w-1.5 flex-none">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                    <span className="absolute inline-flex h-full w-full r-chip bg-emerald-500 opacity-60 animate-ping" />
+                    <span className="relative inline-flex h-1.5 w-1.5 r-chip bg-emerald-600 dark:bg-emerald-400" />
                   </span>
                   <span className="text-xs leading-none">
                     <span className="text-muted-foreground">Şu an: </span>
@@ -869,13 +869,13 @@ const InfiniteGrid = ({
                   e.stopPropagation();
                   setNotifOpen(true);
                 }}
-                className="relative flex flex-none items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-background/30 hover:bg-background/60 active:bg-background/70 transition-colors"
+                className="relative flex flex-none items-center justify-center w-10 h-10 sm:w-9 sm:h-9 r-chip bg-background/30 hover:bg-background/60 active:bg-background/70 transition-colors"
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
                   <span
                     aria-hidden="true"
-                    className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 font-mono text-[9px] font-medium tabular-nums text-white dark:bg-red-400 dark:text-stone-900"
+                    className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center r-chip bg-red-600 px-1 font-mono text-[9px] font-medium tabular-nums text-white dark:bg-red-400 dark:text-stone-900"
                   >
                     {unreadCount}
                   </span>
@@ -917,7 +917,7 @@ const InfiniteGrid = ({
                       closeNav();
                     }}
                     aria-label="Kapat"
-                    className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-background/40 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground hover:rotate-90"
+                    className="flex h-8 w-8 flex-none items-center justify-center r-chip bg-background/40 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground hover:rotate-90"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -945,7 +945,7 @@ const InfiniteGrid = ({
                             setSelectedNav(p.key);
                           }}
                           className={cn(
-                            'group relative flex flex-col items-center justify-center gap-2 rounded-2xl px-3 py-4 text-center glass-item',
+                            'group relative flex flex-col items-center justify-center gap-2 r-container px-3 py-4 text-center glass-item',
                             isActive && 'shadow-inner',
                           )}
                         >
@@ -963,7 +963,7 @@ const InfiniteGrid = ({
                           {isActive && (
                             <span
                               aria-hidden="true"
-                              className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_currentColor]"
+                              className="absolute right-2 top-2 h-1.5 w-1.5 r-chip bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_currentColor]"
                             />
                           )}
                         </button>
@@ -994,9 +994,9 @@ const InfiniteGrid = ({
                                 setSelectedNav(p.key);
                               }}
                               aria-label={p.alt}
-                              className="peek-stack-item glass-peek flex items-center gap-2.5 rounded-2xl px-3.5 cursor-pointer"
+                              className="peek-stack-item glass-peek flex items-center gap-2.5 r-container px-3.5 cursor-pointer"
                             >
-                              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-lg bg-foreground/10 text-foreground/90">
+                              <span className="flex h-6 w-6 flex-none items-center justify-center r-control bg-foreground/10 text-foreground/90">
                                 {p.icon}
                               </span>
                               <span className="text-sm font-medium leading-none text-foreground">
@@ -1005,7 +1005,7 @@ const InfiniteGrid = ({
                               {isActive && (
                                 <span
                                   aria-hidden="true"
-                                  className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_currentColor]"
+                                  className="ml-auto h-1.5 w-1.5 r-chip bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_currentColor]"
                                 />
                               )}
                             </button>
@@ -1024,7 +1024,7 @@ const InfiniteGrid = ({
                           initial={{ opacity: 0, y: 8, scale: 0.98 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
-                          className="glass-card shrink-0 flex flex-col gap-3 rounded-2xl p-4"
+                          className="glass-card shrink-0 flex flex-col gap-3 r-container p-4"
                         >
                           <div className="flex items-center gap-3">
                             <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-foreground/10 text-foreground">
@@ -1036,7 +1036,7 @@ const InfiniteGrid = ({
                             {isActive && (
                               <span
                                 aria-hidden="true"
-                                className="ml-auto h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_10px_currentColor]"
+                                className="ml-auto h-2 w-2 r-chip bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_10px_currentColor]"
                               />
                             )}
                           </div>
@@ -1066,7 +1066,7 @@ const InfiniteGrid = ({
                                 }}
                                 className="group relative flex flex-col items-center justify-center gap-2 rounded-xl px-3 py-3 text-center glass-item"
                               >
-                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200 group-hover:bg-foreground/10">
+                                <span className="flex h-8 w-8 items-center justify-center r-control bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200 group-hover:bg-foreground/10">
                                   {s.icon}
                                 </span>
                                 <span className="text-[13px] font-medium leading-none">
@@ -1176,7 +1176,7 @@ const InfiniteGrid = ({
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={() => submitAiQuery(aiSearchValue)}
                           aria-label="Gönder"
-                          className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-85 disabled:opacity-40"
+                          className="flex h-7 w-7 flex-none items-center justify-center r-chip bg-foreground text-background transition-opacity hover:opacity-85 disabled:opacity-40"
                           disabled={!aiSearchValue.trim() || aiThinking}
                         >
                           <ArrowRight className="h-3.5 w-3.5" />
@@ -1199,8 +1199,8 @@ const InfiniteGrid = ({
                             <div className="flex flex-col gap-3">
                               <div className="flex items-center gap-2.5">
                                 <span className="relative flex h-5 w-5 flex-none items-center justify-center">
-                                  <span className="absolute inset-0 animate-ping rounded-full bg-indigo-400/40" />
-                                  <span className="relative h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.9)]" />
+                                  <span className="absolute inset-0 animate-ping r-chip bg-indigo-400/40" />
+                                  <span className="relative h-2 w-2 r-chip bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.9)]" />
                                 </span>
                                 <AnimatePresence mode="wait">
                                   <motion.span
@@ -1215,9 +1215,9 @@ const InfiniteGrid = ({
                                   </motion.span>
                                 </AnimatePresence>
                               </div>
-                              <div className="relative h-1 overflow-hidden rounded-full bg-foreground/[0.06]">
+                              <div className="relative h-1 overflow-hidden r-chip bg-foreground/[0.06]">
                                 <motion.div
-                                  className="absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-r from-transparent via-indigo-400 to-transparent"
+                                  className="absolute inset-y-0 w-1/3 r-chip bg-gradient-to-r from-transparent via-indigo-400 to-transparent"
                                   animate={{ x: ['-110%', '320%'] }}
                                   transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
                                 />
@@ -1226,7 +1226,7 @@ const InfiniteGrid = ({
                                 {[68, 92, 78, 56].map((w, i) => (
                                   <div
                                     key={i}
-                                    className="relative h-2 overflow-hidden rounded-full bg-foreground/[0.05]"
+                                    className="relative h-2 overflow-hidden r-chip bg-foreground/[0.05]"
                                     style={{ width: `${w}%` }}
                                   >
                                     <motion.div
@@ -1284,7 +1284,7 @@ const InfiniteGrid = ({
                                 setAiSearchValue(s.label);
                                 submitAiQuery(s.label);
                               }}
-                              className="group inline-flex flex-none items-center gap-1.5 rounded-full border border-border/40 bg-transparent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground/45 transition-colors hover:border-foreground/40 hover:bg-foreground/[0.05] hover:text-foreground/85"
+                              className="group inline-flex flex-none items-center gap-1.5 r-chip border border-border/40 bg-transparent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground/45 transition-colors hover:border-foreground/40 hover:bg-foreground/[0.05] hover:text-foreground/85"
                             >
                               <span className="opacity-70 group-hover:opacity-100">
                                 {s.icon}
@@ -1316,7 +1316,7 @@ const InfiniteGrid = ({
         <div className="dock-stage relative mb-3 origin-bottom translate-y-[calc(100%+60px)] scale-90 transition-all duration-[600ms] ease-[cubic-bezier(0.34,1.15,0.5,1)] pointer-events-none group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto">
           <div
             aria-hidden="true"
-            className="absolute inset-0 rounded-full pointer-events-none"
+            className="absolute inset-0 r-chip pointer-events-none"
             style={{
               backdropFilter: "blur(14px) saturate(180%)",
               WebkitBackdropFilter: "blur(14px) saturate(180%)",
@@ -1402,7 +1402,7 @@ const InfiniteGrid = ({
                     Bildirimler
                   </h2>
                   {unreadCount > 0 && (
-                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1.5 font-mono text-[10px] font-medium tabular-nums text-white dark:bg-red-400 dark:text-stone-900">
+                    <span className="flex h-5 min-w-[20px] items-center justify-center r-chip bg-red-600 px-1.5 font-mono text-[10px] font-medium tabular-nums text-white dark:bg-red-400 dark:text-stone-900">
                       {unreadCount}
                     </span>
                   )}
@@ -1411,7 +1411,7 @@ const InfiniteGrid = ({
                   type="button"
                   onClick={() => setNotifOpen(false)}
                   aria-label="Kapat"
-                  className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-background/40 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground hover:rotate-90"
+                  className="flex h-8 w-8 flex-none items-center justify-center r-chip bg-background/40 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground hover:rotate-90"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1441,7 +1441,7 @@ const InfiniteGrid = ({
                             : 'border-transparent hover:border-border/60 hover:bg-foreground/[0.03]',
                         )}
                       >
-                        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-stone-700/10 text-[12px] font-semibold uppercase text-stone-700 dark:bg-stone-200/10 dark:text-stone-200">
+                        <span className="flex h-9 w-9 flex-none items-center justify-center r-chip bg-stone-700/10 text-[12px] font-semibold uppercase text-stone-700 dark:bg-stone-200/10 dark:text-stone-200">
                           {c.name
                             .split(' ')
                             .map((s) => s[0])
@@ -1456,7 +1456,7 @@ const InfiniteGrid = ({
                             <span className="flex flex-none items-center gap-1.5 text-[11px] tabular-nums text-muted-foreground">
                               {c.time}
                               {c.unread && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_6px_currentColor]" />
+                                <span className="h-1.5 w-1.5 r-chip bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_6px_currentColor]" />
                               )}
                             </span>
                           </div>
@@ -1479,7 +1479,7 @@ const InfiniteGrid = ({
                       setNotifOpen(false);
                       setActiveDock('messages');
                     }}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+                    className="flex w-full items-center justify-center gap-1.5 r-control py-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
                   >
                     Tüm mesajları aç
                     <ArrowRight className="h-3.5 w-3.5" />

@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { squircleStyle } from "@/lib/squircle-style";
 
 interface DialogProps {
   open: boolean;
@@ -19,6 +20,25 @@ const sizeMap = {
   md: "max-w-md",
   lg: "max-w-xl",
 } as const;
+
+/**
+ * FAZ 4 — Dialog primitive migration.
+ *
+ * Concentricity:
+ *   panel radius   = --radius-surface  (= 24px)
+ *   panel padding  = px-4              (= 16px) on header / body
+ *   header → close button concentric:
+ *     radiusInner(24, 16) = 8 = --radius-control  ✓
+ *
+ * Migrated:
+ *   - Panel: rounded-lg-2xl (legacy --lg-r-2xl 24px) → --radius-surface (24px) [zero visual delta]
+ *   - Close button: rounded-lg-md (legacy --lg-r-md 10px) → --radius-control (8px) [-2px]
+ *
+ * Squircle equivalent: corner-shape declaration emitted inline alongside
+ * border-radius (same CSS pattern Squircle component emits). framer-motion
+ * + TS button props don't compose cleanly with the React Squircle wrapper,
+ * so we inline the equivalent style here.
+ */
 
 export function Dialog({
   open,
@@ -56,12 +76,14 @@ export function Dialog({
             key="dialog-panel"
             role="dialog"
             aria-modal="true"
+            data-squircle=""
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            style={squircleStyle("surface")}
             className={cn(
-              "lg-surface fixed left-1/2 top-1/2 z-[70] flex w-[calc(100%-2rem)] max-h-[calc(100dvh-6rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg-2xl",
+              "lg-surface fixed left-1/2 top-1/2 z-[70] flex w-[calc(100%-2rem)] max-h-[calc(100dvh-6rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden",
               sizeMap[size],
               className,
             )}
@@ -81,7 +103,9 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 aria-label="Kapat"
-                className="lg-tile flex h-7 w-7 flex-none items-center justify-center rounded-lg-md text-muted-foreground hover:text-foreground"
+                data-squircle=""
+                style={squircleStyle("control")}
+                className="lg-tile flex h-7 w-7 flex-none items-center justify-center text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -120,13 +144,13 @@ export function Field({ label, hint, children }: FieldProps) {
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-border/60 bg-background/40 px-2.5 py-1.5 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-stone-700/50 dark:focus:border-stone-300/50";
+  "w-full r-control border border-border/60 bg-background/40 px-2.5 py-1.5 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-stone-700/50 dark:focus:border-stone-300/50";
 
 export const buttonPrimary =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 r-control bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50";
 
 export const buttonGhost =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-border/60 bg-background/40 px-3 py-1.5 text-xs font-medium text-foreground/80 transition-colors hover:bg-background/70";
+  "inline-flex items-center justify-center gap-1.5 r-control border border-border/60 bg-background/40 px-3 py-1.5 text-xs font-medium text-foreground/80 transition-colors hover:bg-background/70";
 
 export const buttonDanger =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-700/40 bg-red-600/10 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-600/20 dark:text-red-300";
+  "inline-flex items-center justify-center gap-1.5 r-control border border-red-700/40 bg-red-600/10 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-600/20 dark:text-red-300";

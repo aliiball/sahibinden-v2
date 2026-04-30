@@ -26,7 +26,7 @@ export function CustomersBlock({ ids, onNavigate }: Props) {
               <User className="h-3.5 w-3.5 text-muted-foreground" />
               {c.name}
             </span>
-            <span className="rounded-full border border-border/60 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em]">
+            <span className="r-chip border border-border/60 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em]">
               {c.segment}
             </span>
           </div>

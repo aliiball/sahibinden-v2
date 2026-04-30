@@ -35,14 +35,14 @@ function Toggle({ checked, onChange, ariaLabel }: ToggleProps) {
       aria-checked={checked}
       aria-label={ariaLabel}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 flex-none items-center rounded-full transition-colors ${
+      className={`relative inline-flex h-5 w-9 flex-none items-center r-chip transition-colors ${
         checked
           ? "bg-emerald-600 dark:bg-emerald-400"
           : "bg-stone-300 dark:bg-stone-700"
       }`}
     >
       <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+        className={`inline-block h-4 w-4 transform r-chip bg-white shadow transition-transform ${
           checked ? "translate-x-[18px]" : "translate-x-0.5"
         }`}
       />
@@ -62,7 +62,7 @@ function ToggleRow({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border/40 bg-background/30 px-2.5 py-1.5">
+    <div className="flex items-center justify-between gap-3 r-control border border-border/40 bg-background/30 px-2.5 py-1.5">
       <div className="min-w-0">
         <p className="text-[13px] font-medium leading-tight">{label}</p>
         {desc && (
@@ -254,7 +254,7 @@ export function WorkshopInfoModal({ open, onClose }: ModalProps) {
             Logo
           </p>
           <div className="mt-1.5 flex items-center gap-3 rounded-xl border border-dashed border-border/60 bg-background/30 p-3">
-            <div className="flex h-12 w-12 flex-none items-center justify-center rounded-lg bg-stone-700/10 text-sm font-semibold text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
+            <div className="flex h-12 w-12 flex-none items-center justify-center r-control bg-stone-700/10 text-sm font-semibold text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
               {form.workshop.charAt(0)}
             </div>
             <div className="flex-1 text-xs text-muted-foreground">
@@ -309,14 +309,14 @@ export function TeamRoleModal({ open, onClose }: ModalProps) {
               key={`${m.name}-${i}`}
               className="flex items-center gap-3 rounded-xl border border-border/40 bg-background/30 p-3"
             >
-              <div className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-stone-700/10 text-sm font-semibold text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
+              <div className="flex h-9 w-9 flex-none items-center justify-center r-chip bg-stone-700/10 text-sm font-semibold text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
                 {m.name.charAt(0)}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 text-sm font-medium">
                   {m.name}
                   {m.you && (
-                    <span className="rounded-full border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
+                    <span className="r-chip border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
                       Sen
                     </span>
                   )}
@@ -330,7 +330,7 @@ export function TeamRoleModal({ open, onClose }: ModalProps) {
                   type="button"
                   onClick={() => remove(i)}
                   aria-label={`${m.name} kaldır`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/60 bg-background/40 text-muted-foreground transition-colors hover:bg-red-600/10 hover:text-red-700 dark:hover:text-red-300"
+                  className="flex h-8 w-8 items-center justify-center r-control border border-border/60 bg-background/40 text-muted-foreground transition-colors hover:bg-red-600/10 hover:text-red-700 dark:hover:text-red-300"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -439,14 +439,14 @@ export function IntegrationModal({ open, onClose }: ModalProps) {
                 key={it.key}
                 className="flex items-start gap-3 rounded-xl border border-border/40 bg-background/30 p-3"
               >
-                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
+                <div className="flex h-9 w-9 flex-none items-center justify-center r-control bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
                   <Icon className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 text-sm font-medium">
                     {it.label}
                     {active && (
-                      <span className="rounded-full border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
+                      <span className="r-chip border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
                         Bağlı
                       </span>
                     )}
@@ -470,7 +470,7 @@ export function IntegrationModal({ open, onClose }: ModalProps) {
             API anahtarı
           </p>
           <div className="mt-2 flex items-center gap-2">
-            <code className="flex-1 truncate rounded-lg border border-border/60 bg-background/60 px-3 py-2 font-mono text-xs">
+            <code className="flex-1 truncate r-control border border-border/60 bg-background/60 px-3 py-2 font-mono text-xs">
               {apiKey}
             </code>
             <button type="button" className={buttonGhost} aria-label="Kopyala">
@@ -566,14 +566,14 @@ export function SecurityModal({ open, onClose }: ModalProps) {
                 key={s.device}
                 className="flex items-start gap-3 rounded-xl border border-border/40 bg-background/30 p-3"
               >
-                <div className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
+                <div className="flex h-8 w-8 flex-none items-center justify-center r-control bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
                   <Smartphone className="h-3.5 w-3.5" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 text-sm font-medium">
                     {s.device}
                     {s.current && (
-                      <span className="rounded-full border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
+                      <span className="r-chip border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
                         Bu cihaz
                       </span>
                     )}

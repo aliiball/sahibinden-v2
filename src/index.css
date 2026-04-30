@@ -35,7 +35,7 @@
   --glass-border: rgba(80, 60, 40, 0.10);
   --glass-border-strong: rgba(80, 60, 40, 0.16);
 
-  /* Concentric radius scale — Apple/iOS hardware-screen ratio */
+  /* Concentric radius scale — Apple/iOS hardware-screen ratio (legacy) */
   --lg-r-3xl: 32px;  /* device-edge level */
   --lg-r-2xl: 24px;  /* primary surface */
   --lg-r-xl: 18px;   /* card */
@@ -43,6 +43,25 @@
   --lg-r-md: 10px;   /* button, chip */
   --lg-r-sm: 7px;    /* small detail */
   --lg-r-xs: 4px;    /* finest detail */
+
+  /* ─────────────────────────────────────────────────────────────
+     Concentricity radius family (Apple HIG, FAZ 1)
+     PARALLEL to legacy --lg-r-*: opt-in, never auto-injected.
+     Master radius drives a 4-tier descending series.
+     Pair with radiusInner(outer, padding) helper for nesting.
+     ───────────────────────────────────────────────────────────── */
+  --radius-root: 32px;
+  --radius-shell:     var(--radius-root);                    /* 32 — device-edge / floating shell */
+  --radius-surface:   calc(var(--radius-root) * 0.75);       /* 24 — modal, sheet, dialog */
+  --radius-container: calc(var(--radius-root) * 0.5);        /* 16 — card, panel, group */
+  --radius-control:   calc(var(--radius-root) * 0.25);       /* 8  — button, input, small action */
+  --radius-chip:      9999px;                                /* full pill — chip, badge, avatar */
+
+  /* Squircle corner smoothing (G2 continuity)
+     - 0.0 = pure circular arc (CSS default)
+     - 0.6 = iOS-style superellipse approximation
+     - 1.0 = full squircle */
+  --corner-smoothing: 0.6;
 }
 
 .dark {
@@ -1121,5 +1140,52 @@ body {
   .lg-tile, .lg-tile:hover, .icon-tile, .icon-tile:hover {
     transition: none;
     transform: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   .r-* — Concentricity token utility classes (FAZ 4 migration).
+   Each emits border-radius from --radius-* + forward-compat corner-shape
+   declaration.
+   Wrapped in @layer components so Tailwind utility-layer overrides
+   (e.g. rounded-br-sm) still win for specific corner properties.
+   ───────────────────────────────────────────────────────────── */
+@layer components {
+  .r-shell,
+  .r-surface,
+  .r-container,
+  .r-control,
+  .r-chip {
+    corner-shape: squircle var(--corner-smoothing);
+    -webkit-corner-shape: squircle var(--corner-smoothing);
+  }
+  .r-shell     { border-radius: var(--radius-shell); }
+  .r-surface   { border-radius: var(--radius-surface); }
+  .r-container { border-radius: var(--radius-container); }
+  .r-control   { border-radius: var(--radius-control); }
+  .r-chip      { border-radius: var(--radius-chip); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   .squircle — opt-in utility for Apple-style smooth corners.
+   FAZ 2: paired with the <Squircle> primitive but usable standalone.
+
+   Tier 1 (preferred): native CSS Shapes Level 2 `corner-shape: squircle`.
+   Currently no production browser ships this — declaration is forward-
+   compatible (no-op until support lands).
+
+   Tier 2 fallback: standard `border-radius` arc (graceful degradation).
+
+   For pixel-precise squircle in browsers without corner-shape support,
+   use the <Squircle precise> React primitive (SVG clip-path).
+   ───────────────────────────────────────────────────────────── */
+.squircle {
+  border-radius: var(--squircle-radius, var(--radius-container));
+  /* @supports gate keeps the next two declarations from polluting
+     specificity in non-supporting browsers (visually identical anyway). */
+}
+@supports (corner-shape: squircle) {
+  .squircle {
+    corner-shape: squircle var(--corner-smoothing);
   }
 }

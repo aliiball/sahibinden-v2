@@ -41,7 +41,7 @@ export function AssistantModulesScreen({ draft, onDraftChange, onActivateChat, o
                 <h3 className="text-[16px] font-semibold leading-tight tracking-tight">{m.title}</h3>
                 <p className="text-[12.5px] leading-snug text-muted-foreground">{m.desc}</p>
               </div>
-              <span className="mt-auto flex w-full items-center justify-center gap-2 rounded-lg border border-border/60 bg-background/30 px-3 py-2 text-[12.5px] font-medium transition-colors group-hover:bg-foreground group-hover:text-background">
+              <span className="mt-auto flex w-full items-center justify-center gap-2 r-control border border-border/60 bg-background/30 px-3 py-2 text-[12.5px] font-medium transition-colors group-hover:bg-foreground group-hover:text-background">
                 <ArrowRight className="h-3.5 w-3.5" />
                 {m.cta}
               </span>
@@ -51,7 +51,7 @@ export function AssistantModulesScreen({ draft, onDraftChange, onActivateChat, o
       </div>
 
       <div className="relative border-t border-border/60 bg-background/50 px-5 py-4 backdrop-blur-md">
-        <div className="flex items-center gap-2.5 rounded-2xl border border-border/60 bg-background/50 px-3 py-2 backdrop-blur-md">
+        <div className="flex items-center gap-2.5 r-container border border-border/60 bg-background/50 px-3 py-2 backdrop-blur-md">
           <Sparkles className="h-4 w-4 flex-none text-stone-800 dark:text-stone-200" />
           <input
             type="text"
@@ -72,7 +72,7 @@ export function AssistantModulesScreen({ draft, onDraftChange, onActivateChat, o
             type="button"
             aria-label="Sohbete geç"
             onClick={onActivateChat}
-            className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-accent text-accent-foreground shadow-sm transition-opacity hover:opacity-90"
+            className="flex h-8 w-8 flex-none items-center justify-center r-control bg-accent text-accent-foreground shadow-sm transition-opacity hover:opacity-90"
           >
             <ArrowRight className="h-4 w-4" />
           </button>

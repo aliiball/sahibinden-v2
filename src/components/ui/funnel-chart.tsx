@@ -332,7 +332,7 @@ function SegmentLabel({
       )}
       {showPercentage && (
         <div className="flex flex-1 items-center justify-center">
-          <span className="rounded-full bg-foreground px-3 py-1 font-bold text-background text-xs shadow-sm">
+          <span className="r-chip bg-foreground px-3 py-1 font-bold text-background text-xs shadow-sm">
             {formatPercentage(pct)}
           </span>
         </div>

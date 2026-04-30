@@ -181,23 +181,23 @@ export function MapView({ listings, onOpen, height = 640 }: MapViewProps) {
   return (
     <div
       style={{ height }}
-      className="relative w-full overflow-hidden rounded-2xl border border-border/60 bg-card/50"
+      className="relative w-full overflow-hidden r-container border border-border/60 bg-card/50"
     >
       <div ref={containerRef} className="absolute inset-0" />
 
       <div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-3 rounded-xl border border-border/60 bg-background/80 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground shadow-sm backdrop-blur-md">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-foreground" />
+          <span className="h-2 w-2 r-chip bg-foreground" />
           Aktif <span className="font-semibold tabular-nums text-foreground">{counts.aktif}</span>
         </span>
         <span className="h-3 w-px bg-border" />
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-amber-600 dark:bg-amber-300" />
+          <span className="h-2 w-2 r-chip bg-amber-600 dark:bg-amber-300" />
           Taslak <span className="font-semibold tabular-nums text-foreground">{counts.taslak}</span>
         </span>
         <span className="h-3 w-px bg-border" />
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-stone-400" />
+          <span className="h-2 w-2 r-chip bg-stone-400" />
           Pasif <span className="font-semibold tabular-nums text-foreground">{counts.pasif}</span>
         </span>
       </div>
@@ -208,7 +208,7 @@ export function MapView({ listings, onOpen, height = 640 }: MapViewProps) {
             key={p.name}
             type="button"
             onClick={() => flyTo(p.center, p.z)}
-            className="rounded-full border border-border/60 bg-background/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-background hover:text-foreground"
+            className="r-chip border border-border/60 bg-background/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-background hover:text-foreground"
           >
             {p.name}
           </button>

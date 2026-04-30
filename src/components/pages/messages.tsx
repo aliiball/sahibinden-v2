@@ -74,8 +74,8 @@ export function MessagesPage() {
                   onClick={() => setFilter(f.label)}
                   className={
                     filter === f.label
-                      ? "inline-flex items-center gap-1.5 rounded-full border border-foreground/40 bg-foreground/10 px-2.5 py-1 text-[11px] font-medium"
-                      : "inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/30 px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-background/60"
+                      ? "inline-flex items-center gap-1.5 r-chip border border-foreground/40 bg-foreground/10 px-2.5 py-1 text-[11px] font-medium"
+                      : "inline-flex items-center gap-1.5 r-chip border border-border/60 bg-background/30 px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-background/60"
                   }
                 >
                   {f.label}
@@ -105,7 +105,7 @@ export function MessagesPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
-                      <div className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-stone-700/10 text-xs font-medium text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
+                      <div className="flex h-8 w-8 flex-none items-center justify-center r-chip bg-stone-700/10 text-xs font-medium text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
                         {c.name.charAt(0)}
                       </div>
                       <p className="truncate text-sm font-medium">{c.name}</p>
@@ -151,8 +151,8 @@ export function MessagesPage() {
                     key={m.id}
                     className={
                       m.mine
-                        ? "ml-auto max-w-[75%] rounded-2xl rounded-br-sm bg-foreground px-3.5 py-2 text-sm text-background"
-                        : "max-w-[75%] rounded-2xl rounded-bl-sm border border-border/40 bg-background/40 px-3.5 py-2 text-sm"
+                        ? "ml-auto max-w-[75%] r-container rounded-br-sm bg-foreground px-3.5 py-2 text-sm text-background"
+                        : "max-w-[75%] r-container rounded-bl-sm border border-border/40 bg-background/40 px-3.5 py-2 text-sm"
                     }
                   >
                     <p>{m.text}</p>
@@ -186,7 +186,7 @@ export function MessagesPage() {
                       key={s}
                       type="button"
                       onClick={() => submit(s)}
-                      className="rounded-full border border-border/60 bg-background/40 px-2.5 py-1 text-[11px] text-foreground/80 transition-colors hover:bg-background/70"
+                      className="r-chip border border-border/60 bg-background/40 px-2.5 py-1 text-[11px] text-foreground/80 transition-colors hover:bg-background/70"
                     >
                       {s}
                     </button>
@@ -198,7 +198,7 @@ export function MessagesPage() {
                     e.preventDefault();
                     submit();
                   }}
-                  className="flex items-center gap-2 rounded-2xl border border-border/60 bg-background/50 px-3 py-2 backdrop-blur-md"
+                  className="flex items-center gap-2 r-container border border-border/60 bg-background/50 px-3 py-2 backdrop-blur-md"
                 >
                   <input
                     type="text"
@@ -210,7 +210,7 @@ export function MessagesPage() {
                   <button
                     type="submit"
                     aria-label="Gönder"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+                    className="flex h-8 w-8 items-center justify-center r-control bg-foreground text-background transition-opacity hover:opacity-90 disabled:opacity-50"
                     disabled={!draft.trim()}
                   >
                     <Send className="h-3.5 w-3.5" />

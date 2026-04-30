@@ -94,13 +94,13 @@ export function ModuleSummary({
         )}
       >
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-[10%] -top-[10%] h-[50%] w-[50%] rounded-full bg-stone-300/25 blur-[100px] dark:bg-stone-700/20" />
-          <div className="absolute -bottom-[15%] -right-[10%] h-[55%] w-[55%] rounded-full bg-stone-400/20 blur-[110px] dark:bg-stone-600/15" />
+          <div className="absolute -left-[10%] -top-[10%] h-[50%] w-[50%] r-chip bg-stone-300/25 blur-[100px] dark:bg-stone-700/20" />
+          <div className="absolute -bottom-[15%] -right-[10%] h-[55%] w-[55%] r-chip bg-stone-400/20 blur-[110px] dark:bg-stone-600/15" />
         </div>
         <header className="flex items-end justify-between gap-6 border-b border-border/40 pb-4">
           <div>
             <p className="mb-3 flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-emerald-500/70" />
+              <span className="size-1.5 r-chip bg-emerald-500/70" />
               {entry.header.meta}
             </p>
             <h1 className="font-serif text-4xl font-light leading-none tracking-tight md:text-5xl">

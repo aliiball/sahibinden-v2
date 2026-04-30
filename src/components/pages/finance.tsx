@@ -183,8 +183,8 @@ export function FinancePage({ initial }: FinancePageProps = {}) {
             onClick={() => setPeriod(p.label)}
             className={
               period === p.label
-                ? "inline-flex items-center gap-2 rounded-full border border-foreground/40 bg-foreground/10 px-3 py-1.5 text-xs font-medium"
-                : "inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/30 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-background/60"
+                ? "inline-flex items-center gap-2 r-chip border border-foreground/40 bg-foreground/10 px-3 py-1.5 text-xs font-medium"
+                : "inline-flex items-center gap-2 r-chip border border-border/60 bg-background/30 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-background/60"
             }
           >
             {p.label}
@@ -300,10 +300,10 @@ export function FinancePage({ initial }: FinancePageProps = {}) {
                   <span
                     className={
                       t.status === "Tapu tamam"
-                        ? "justify-self-end rounded-full border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300"
+                        ? "justify-self-end r-chip border border-emerald-700/30 bg-emerald-700/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300"
                         : t.status === "Kaparo"
-                        ? "justify-self-end rounded-full border border-amber-600/30 bg-amber-600/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300"
-                        : "justify-self-end rounded-full border border-border/60 bg-background/40 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground"
+                        ? "justify-self-end r-chip border border-amber-600/30 bg-amber-600/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300"
+                        : "justify-self-end r-chip border border-border/60 bg-background/40 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground"
                     }
                   >
                     {t.status}

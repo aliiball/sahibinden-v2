@@ -119,8 +119,8 @@ export function ReportsPage({ initial }: ReportsPageProps = {}) {
             onClick={() => setTab(r)}
             className={
               tab === r
-                ? "inline-flex items-center gap-2 rounded-full border border-foreground/40 bg-foreground/10 px-3 py-1.5 text-xs font-medium"
-                : "inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/30 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-background/60"
+                ? "inline-flex items-center gap-2 r-chip border border-foreground/40 bg-foreground/10 px-3 py-1.5 text-xs font-medium"
+                : "inline-flex items-center gap-2 r-chip border border-border/60 bg-background/30 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-background/60"
             }
           >
             {r}
@@ -218,7 +218,7 @@ export function ReportsPage({ initial }: ReportsPageProps = {}) {
               {regionDistribution.map((r) => (
                 <div
                   key={r.label}
-                  className="flex items-center justify-between rounded-lg border border-border/40 bg-background/30 px-3 py-2 text-sm"
+                  className="flex items-center justify-between r-control border border-border/40 bg-background/30 px-3 py-2 text-sm"
                 >
                   <span>{r.label}</span>
                   <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">

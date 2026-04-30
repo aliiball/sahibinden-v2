@@ -12,7 +12,7 @@ export function EventsBlock({ ids }: { ids: string[] }) {
       {items.map((e) => (
         <div
           key={e.id}
-          className="flex items-center gap-2 rounded-lg border border-border/60 bg-background/40 px-3 py-2 backdrop-blur-md"
+          className="flex items-center gap-2 r-control border border-border/60 bg-background/40 px-3 py-2 backdrop-blur-md"
         >
           <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground w-12">

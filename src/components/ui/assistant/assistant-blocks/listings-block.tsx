@@ -34,7 +34,7 @@ export function ListingsBlock({ ids, onNavigate }: Props) {
           <div className="flex items-center justify-between text-[11.5px] text-muted-foreground">
             <span>{l.area}</span>
             {l.tag && (
-              <span className="rounded-full border border-border/60 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em]">
+              <span className="r-chip border border-border/60 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em]">
                 {l.tag}
               </span>
             )}

@@ -140,7 +140,7 @@ export function CalendarPage() {
                   key={d.date}
                   className={
                     d.today
-                      ? "rounded-lg bg-foreground/10 px-2 py-1.5 text-center"
+                      ? "r-control bg-foreground/10 px-2 py-1.5 text-center"
                       : "px-2 py-1.5 text-center"
                   }
                 >
@@ -157,7 +157,7 @@ export function CalendarPage() {
               {days.map((d) => (
                 <div
                   key={`col-${d.date}`}
-                  className="min-h-[260px] rounded-lg border border-border/30 bg-background/20 p-1.5"
+                  className="min-h-[260px] r-control border border-border/30 bg-background/20 p-1.5"
                 >
                   <div className="space-y-1">
                     {(eventsByDay[d.name] ?? []).map((e) => (

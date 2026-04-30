@@ -1,9 +1,18 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { squircleStyle } from "@/lib/squircle-style";
+
+/**
+ * FAZ 4 — GlassButton primitive migration.
+ * See migration notes in commit history. Wrapper + shadow get
+ * --radius-chip via shared squircleStyle helper; inner .glass-button CSS
+ * class keeps hardcoded 9999px (anayasa "ezme" rule).
+ */
+const chipRadiusStyle = squircleStyle("chip");
 
 const glassButtonVariants = cva(
-  "glass-button relative isolate cursor-pointer rounded-full transition-all",
+  "glass-button relative isolate cursor-pointer r-chip transition-all",
   {
     variants: {
       size: {
@@ -50,10 +59,9 @@ const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
   ) => {
     return (
       <div
-        className={cn(
-          "glass-button-wrap cursor-pointer rounded-full",
-          className
-        )}
+        data-squircle=""
+        style={chipRadiusStyle}
+        className={cn("glass-button-wrap cursor-pointer", className)}
       >
         <button
           className={cn(glassButtonVariants({ size }), buttonClassName)}
@@ -66,7 +74,12 @@ const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
             {children}
           </span>
         </button>
-        <div className="glass-button-shadow rounded-full" aria-hidden="true" />
+        <div
+          data-squircle=""
+          style={chipRadiusStyle}
+          className="glass-button-shadow"
+          aria-hidden="true"
+        />
       </div>
     );
   }

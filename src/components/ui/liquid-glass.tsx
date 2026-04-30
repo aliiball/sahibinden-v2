@@ -244,7 +244,7 @@ export const GlassDock: React.FC<{
   return (
     <GlassEffect
       href={href}
-      className="rounded-full px-2 py-1.5"
+      className="r-chip px-2 py-1.5"
       style={{ overflow: "visible" }}
       decorations={decorations}
     >
@@ -261,7 +261,7 @@ export const GlassDock: React.FC<{
         {targetIdx >= 0 && (
           <div
             aria-hidden="true"
-            className="absolute pointer-events-none rounded-full overflow-hidden"
+            className="absolute pointer-events-none r-chip overflow-hidden"
             style={{
               left: `${indicatorPosition - DOCK_BASE_ICON_SIZE / 2}px`,
               bottom: 0,
@@ -290,7 +290,7 @@ export const GlassDock: React.FC<{
             <div
               role={icon.onClick ? "button" : undefined}
               aria-label={icon.alt}
-              className="w-full h-full flex items-center justify-center rounded-full"
+              className="w-full h-full flex items-center justify-center r-chip"
             >
               {icon.icon}
             </div>
@@ -324,7 +324,7 @@ export const GlassDock: React.FC<{
               {isHovered && (
                 <span
                   role="tooltip"
-                  className="pointer-events-none absolute left-1/2 bottom-full mb-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-border/60 bg-background/90 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-foreground shadow-md backdrop-blur-md"
+                  className="pointer-events-none absolute left-1/2 bottom-full mb-2 -translate-x-1/2 whitespace-nowrap r-chip border border-border/60 bg-background/90 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-foreground shadow-md backdrop-blur-md"
                 >
                   {labelText}
                 </span>
@@ -354,7 +354,7 @@ export const GlassDockVertical: React.FC<{
 
   return (
     <GlassEffect
-      className="rounded-full px-1.5 py-2"
+      className="r-chip px-1.5 py-2"
       style={{ overflow: "visible" }}
     >
       <div
@@ -364,7 +364,7 @@ export const GlassDockVertical: React.FC<{
         {targetIdx >= 0 && (
           <div
             aria-hidden="true"
-            className="absolute left-1/2 pointer-events-none rounded-full bg-stone-900/15 dark:bg-stone-100/15 ring-1 ring-stone-900/20 dark:ring-stone-100/20 shadow-inner transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+            className="absolute left-1/2 pointer-events-none r-chip bg-stone-900/15 dark:bg-stone-100/15 ring-1 ring-stone-900/20 dark:ring-stone-100/20 shadow-inner transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
             style={{
               top: 0,
               width: `${VERTICAL_ITEM_SIZE}px`,
@@ -376,7 +376,7 @@ export const GlassDockVertical: React.FC<{
         )}
         {icons.map((icon, idx) => {
           const tile = icon.icon ? (
-            <div className="flex h-full w-full items-center justify-center rounded-full">
+            <div className="flex h-full w-full items-center justify-center r-chip">
               {icon.icon}
             </div>
           ) : (

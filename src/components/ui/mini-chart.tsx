@@ -39,7 +39,7 @@ export function MiniChart({
         setHoveredIndex(null);
       }}
       className={cn(
-        "group relative flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-4 backdrop-blur-md transition-colors hover:border-border",
+        "group relative flex flex-col gap-3 r-container border border-border/60 bg-card/60 p-4 backdrop-blur-md transition-colors hover:border-border",
         className
       )}
     >
@@ -47,8 +47,8 @@ export function MiniChart({
         <div className="flex items-center gap-2">
           {pulseDot && (
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-stone-700/60 opacity-60 dark:bg-stone-300/60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-stone-800 dark:bg-stone-200" />
+              <span className="absolute inline-flex h-full w-full animate-ping r-chip bg-stone-700/60 opacity-60 dark:bg-stone-300/60" />
+              <span className="relative inline-flex h-2 w-2 r-chip bg-stone-800 dark:bg-stone-200" />
             </span>
           )}
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
@@ -96,7 +96,7 @@ export function MiniChart({
             >
               <div
                 className={cn(
-                  "w-full origin-bottom cursor-pointer rounded-full transition-all duration-300 ease-out",
+                  "w-full origin-bottom cursor-pointer r-chip transition-all duration-300 ease-out",
                   isHovered
                     ? "bg-foreground"
                     : isNeighbor
