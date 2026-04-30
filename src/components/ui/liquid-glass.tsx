@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface GlassEffectProps {
   children: React.ReactNode;
@@ -100,7 +100,6 @@ export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
   const lastMouseMoveTime = useRef<number>(0);
 
   const [mouseX, setMouseX] = useState<number | null>(null);
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [scales, setScales] = useState<number[]>(() =>
     icons.map(() => DOCK_MIN_SCALE)
   );
@@ -204,6 +203,32 @@ export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
 
   const trackHeight = DOCK_BASE_ICON_SIZE;
 
+  const activeIdx = useMemo(
+    () => icons.findIndex((i) => i.active),
+    [icons]
+  );
+
+  // Mouse dock üzerindeyse en yakın merkeze sahip item'ı seç.
+  // Item'ların DOM bbox'ı sabit (38px) ama görsel olarak scale ile büyür —
+  // boşluklara denk gelen mouse hareketleri için pointer-based detection.
+  const pointerHoveredIdx = useMemo(() => {
+    if (mouseX === null || positions.length === 0) return null;
+    let best = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < positions.length; i++) {
+      const d = Math.abs(positions[i] - mouseX);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    }
+    return best;
+  }, [mouseX, positions]);
+
+  const targetIdx = pointerHoveredIdx ?? activeIdx;
+  const indicatorScale = scales[targetIdx] ?? DOCK_MIN_SCALE;
+  const indicatorPosition = positions[targetIdx] ?? 0;
+
   return (
     <GlassEffect
       href={href}
@@ -220,6 +245,21 @@ export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
+        {targetIdx >= 0 && (
+          <div
+            aria-hidden="true"
+            className="absolute pointer-events-none rounded-full bg-stone-900/15 dark:bg-stone-100/15 ring-1 ring-stone-900/20 dark:ring-stone-100/20 shadow-inner"
+            style={{
+              left: `${indicatorPosition - DOCK_BASE_ICON_SIZE / 2}px`,
+              bottom: 0,
+              width: `${DOCK_BASE_ICON_SIZE}px`,
+              height: `${DOCK_BASE_ICON_SIZE}px`,
+              transform: `scale(${indicatorScale})`,
+              transformOrigin: "50% 100%",
+              zIndex: 0,
+            }}
+          />
+        )}
         {icons.map((icon, index) => {
           const scale = scales[index] ?? DOCK_MIN_SCALE;
           const position = positions[index] ?? 0;
@@ -228,11 +268,7 @@ export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
             <div
               role={icon.onClick ? "button" : undefined}
               aria-label={icon.alt}
-              className={`w-full h-full flex items-center justify-center rounded-full transition-colors ${
-                icon.active
-                  ? "bg-stone-900/15 dark:bg-stone-100/15 ring-1 ring-stone-900/20 dark:ring-stone-100/20 shadow-inner"
-                  : ""
-              }`}
+              className="w-full h-full flex items-center justify-center rounded-full"
             >
               {icon.icon}
             </div>
@@ -246,16 +282,12 @@ export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
           );
 
           const labelText = icon.label ?? icon.alt;
-          const isHovered = hoveredIndex === index;
+          const isHovered = pointerHoveredIdx === index;
 
           return (
             <div
               key={icon.alt ?? icon.label}
               onClick={icon.onClick}
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() =>
-                setHoveredIndex((prev) => (prev === index ? null : prev))
-              }
               className="absolute cursor-pointer"
               style={{
                 left: `${position - DOCK_BASE_ICON_SIZE / 2}px`,
@@ -284,25 +316,45 @@ export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
   );
 };
 
+const VERTICAL_ITEM_SIZE = 40;
+const VERTICAL_ITEM_GAP = 6;
+
 export const GlassDockVertical: React.FC<{
   icons: DockIcon[];
   onIconClick?: () => void;
 }> = ({ icons, onIconClick }) => {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const activeIdx = useMemo(
+    () => icons.findIndex((i) => i.active),
+    [icons]
+  );
+  const targetIdx = hoveredIdx ?? activeIdx;
+
   return (
     <GlassEffect
       className="rounded-full px-1.5 py-2"
       style={{ overflow: "visible" }}
     >
-      <div className="flex flex-col items-center gap-1.5">
-        {icons.map((icon) => {
+      <div
+        className="relative flex flex-col items-center gap-1.5"
+        onMouseLeave={() => setHoveredIdx(null)}
+      >
+        {targetIdx >= 0 && (
+          <div
+            aria-hidden="true"
+            className="absolute left-1/2 pointer-events-none rounded-full bg-stone-900/15 dark:bg-stone-100/15 ring-1 ring-stone-900/20 dark:ring-stone-100/20 shadow-inner transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+            style={{
+              top: 0,
+              width: `${VERTICAL_ITEM_SIZE}px`,
+              height: `${VERTICAL_ITEM_SIZE}px`,
+              transform: `translate(-50%, ${targetIdx * (VERTICAL_ITEM_SIZE + VERTICAL_ITEM_GAP)}px)`,
+              zIndex: 0,
+            }}
+          />
+        )}
+        {icons.map((icon, idx) => {
           const tile = icon.icon ? (
-            <div
-              className={`flex h-full w-full items-center justify-center rounded-full transition-colors ${
-                icon.active
-                  ? "bg-stone-900/15 dark:bg-stone-100/15 ring-1 ring-stone-900/20 dark:ring-stone-100/20 shadow-inner"
-                  : ""
-              }`}
-            >
+            <div className="flex h-full w-full items-center justify-center rounded-full">
               {icon.icon}
             </div>
           ) : (
@@ -323,7 +375,8 @@ export const GlassDockVertical: React.FC<{
                 icon.onClick?.();
                 onIconClick?.();
               }}
-              className="relative h-10 w-10 cursor-pointer transition-transform active:scale-95"
+              onMouseEnter={() => setHoveredIdx(idx)}
+              className="relative z-[1] h-10 w-10 cursor-pointer transition-transform active:scale-95"
             >
               {tile}
             </button>

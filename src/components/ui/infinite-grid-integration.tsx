@@ -24,8 +24,6 @@ import {
   Sparkles,
   SlidersHorizontal,
   X,
-  Settings2,
-  Building2,
   ChevronRight,
   ArrowRight,
   LogOut,
@@ -117,11 +115,6 @@ import type {
 import { useStore } from '@/lib/store';
 import { answerQuery, type AiAnswer } from '@/lib/assistant/ai-answer';
 import {
-  PROFILE_SHORTCUT_IDS,
-  PROFILE_OPEN_MODAL_EVENT,
-  type ProfileShortcutId,
-} from '@/components/pages/profile-shortcuts';
-import {
   Dialog,
   buttonGhost,
   buttonDanger,
@@ -189,6 +182,13 @@ const NAV_PAGE_KEYS = new Set([
   'sales',
   'finance',
   'reports',
+]);
+
+const DOCK_ICON_KEYS = new Set([
+  'overview',
+  'listings',
+  'customers',
+  'finance',
   'calendar',
   'messages',
 ]);
@@ -336,6 +336,8 @@ const InfiniteGrid = ({
   const [pageDeepLink, setPageDeepLink] = useState<DeepLink | null>(null);
   const [mobileDockOpen, setMobileDockOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [pillHover, setPillHover] = useState(false);
+  const [canHover, setCanHover] = useState(true);
   const [notifOpen, setNotifOpen] = useState(false);
   const [selectedNav, setSelectedNav] = useState<string | null>(null);
   const [aiSearchExpanded, setAiSearchExpanded] = useState(false);
@@ -412,8 +414,12 @@ const InfiniteGrid = ({
     const el = aiSearchRef.current;
     if (!el) return;
     if (aiSearchExpanded) {
+      const prevHeight = el.offsetHeight;
       el.style.height = 'auto';
-      el.style.height = `${Math.min(Math.max(el.scrollHeight, 44), 160)}px`;
+      const targetHeight = Math.min(Math.max(el.scrollHeight, 44), 160);
+      el.style.height = `${prevHeight}px`;
+      void el.offsetHeight;
+      el.style.height = `${targetHeight}px`;
     } else {
       el.style.height = '';
     }
@@ -440,21 +446,19 @@ const InfiniteGrid = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [notifOpen]);
 
-  const [signoutOpen, setSignoutOpen] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const apply = () => {
+      setCanHover(mq.matches);
+      if (!mq.matches) setPillHover(false);
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
 
-  const openProfileShortcut = (sectionId: ProfileShortcutId) => {
-    setActiveDock('profile');
-    setAccountOpen(false);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        window.dispatchEvent(
-          new CustomEvent<ProfileShortcutId>(PROFILE_OPEN_MODAL_EVENT, {
-            detail: sectionId,
-          }),
-        );
-      });
-    });
-  };
+  const [signoutOpen, setSignoutOpen] = useState(false);
 
   const goToProfile = () => {
     setActiveDock('profile');
@@ -493,7 +497,7 @@ const InfiniteGrid = ({
   const dockIcons: DockIcon[] = useMemo(
     () =>
       dockPages
-        .filter((p) => p.key !== 'search')
+        .filter((p) => DOCK_ICON_KEYS.has(p.key))
         .map((p) => ({
           alt: p.alt,
           label: p.alt,
@@ -578,75 +582,6 @@ const InfiniteGrid = ({
                 <nav className="p-2 grid grid-cols-1 gap-1.5">
                   <button
                     type="button"
-                    role="menuitem"
-                    onClick={() => openProfileShortcut(PROFILE_SHORTCUT_IDS.general)}
-                    className="group flex items-start gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-foreground/[0.06]"
-                  >
-                    <div className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
-                      <Settings2 className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-foreground">Genel ayarlar</p>
-                      <p className="text-[11px] text-muted-foreground truncate">Dil, tema, bildirim sesleri</p>
-                    </div>
-                    <ChevronRight className="mt-1.5 h-3.5 w-3.5 flex-none text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => openProfileShortcut(PROFILE_SHORTCUT_IDS.workshop)}
-                    className="group flex items-start gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-foreground/[0.06]"
-                  >
-                    <div className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
-                      <Building2 className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-foreground">Atölye bilgisi</p>
-                      <p className="text-[11px] text-muted-foreground truncate">İletişim, vergi numarası, logo</p>
-                    </div>
-                    <ChevronRight className="mt-1.5 h-3.5 w-3.5 flex-none text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => openProfileShortcut(PROFILE_SHORTCUT_IDS.team)}
-                    className="group flex items-start gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-foreground/[0.06]"
-                  >
-                    <div className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
-                      <Users className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-foreground">Ekip & rol</p>
-                      <p className="text-[11px] text-muted-foreground truncate">4 kişilik ekip · roller</p>
-                    </div>
-                    <ChevronRight className="mt-1.5 h-3.5 w-3.5 flex-none text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => openProfileShortcut(PROFILE_SHORTCUT_IDS.notifications)}
-                    className="group flex items-start gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-foreground/[0.06]"
-                  >
-                    <div className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200">
-                      <Bell className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-foreground">Bildirim tercihleri</p>
-                      <p className="text-[11px] text-muted-foreground truncate">Sıcak müşteri, evrak, kaparo</p>
-                    </div>
-                    {unreadCount > 0 && (
-                      <span className="mt-1 font-mono text-[10px] tabular-nums tracking-wider text-muted-foreground">
-                        {unreadCount}
-                      </span>
-                    )}
-                    <ChevronRight className="mt-1.5 h-3.5 w-3.5 flex-none text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-
-                  <button
-                    type="button"
                     role="menuitemcheckbox"
                     aria-checked={isDark}
                     onClick={onToggleTheme}
@@ -677,17 +612,6 @@ const InfiniteGrid = ({
                     </span>
                   </button>
                 </nav>
-
-                <div className="border-t border-border/60" />
-
-                <button
-                  type="button"
-                  onClick={goToProfile}
-                  className="w-full flex items-center justify-between px-4 py-2.5 text-sm text-foreground hover:bg-foreground/[0.06] transition-colors"
-                >
-                  <span className="text-muted-foreground">Tüm hesap ayarları</span>
-                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
-                </button>
 
                 <div className="border-t border-border/60" />
 
@@ -744,6 +668,40 @@ const InfiniteGrid = ({
         </motion.button>
       </div>
 
+      {/* SVG filter defs — Apple liquid glass refraction */}
+      <svg
+        width="0"
+        height="0"
+        aria-hidden="true"
+        style={{ position: 'absolute', pointerEvents: 'none' }}
+      >
+        <defs>
+          <filter
+            id="nav-glass-refraction"
+            x="-10%"
+            y="-10%"
+            width="120%"
+            height="120%"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.012 0.018"
+              numOctaves={2}
+              seed={7}
+              result="noise"
+            />
+            <feGaussianBlur in="noise" stdDeviation="2.5" result="blurredNoise" />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="blurredNoise"
+              scale="14"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
       <AnimatePresence>
         {navOpen && (
           <motion.div
@@ -768,14 +726,23 @@ const InfiniteGrid = ({
           scale: notifOpen ? 0.92 : 1,
         }}
         className={cn(
-          'fixed top-4 left-1/2 z-40 overflow-hidden border border-border/70 bg-background/80 shadow-[0_8px_24px_rgba(80,60,40,0.1),0_0_16px_rgba(80,60,40,0.05)] dark:bg-stone-900/70 dark:shadow-[0_8px_24px_rgba(20,14,10,0.45),0_0_24px_rgba(20,14,10,0.22)]',
+          'fixed top-4 left-1/2 z-40 overflow-hidden',
+          navOpen
+            ? 'glass-panel'
+            : 'border border-border/70 bg-background/80 shadow-[0_8px_24px_rgba(80,60,40,0.1),0_0_16px_rgba(80,60,40,0.05)] dark:bg-stone-900/70 dark:shadow-[0_8px_24px_rgba(20,14,10,0.45),0_0_24px_rgba(20,14,10,0.22)]',
           notifOpen ? 'pointer-events-none' : 'pointer-events-auto',
         )}
         style={{
           x: '-50%',
-          width: navOpen ? 'min(94vw, 580px)' : 'min(92vw, 500px)',
-          backdropFilter: 'blur(14px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(14px) saturate(180%)',
+          width: navOpen
+            ? 'min(94vw, 580px)'
+            : pillHover
+              ? 'min(92vw, 500px)'
+              : 'min(86vw, 260px)',
+          ...(!navOpen && {
+            backdropFilter: 'blur(14px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(14px) saturate(180%)',
+          }),
         }}
       >
         <AnimatePresence mode="popLayout" initial={false}>
@@ -792,13 +759,27 @@ const InfiniteGrid = ({
               aria-haspopup="dialog"
               aria-expanded={navOpen}
               onClick={() => setNavOpen(true)}
+              onHoverStart={() => {
+                if (canHover) setPillHover(true);
+              }}
+              onHoverEnd={() => {
+                if (canHover) setPillHover(false);
+              }}
+              onFocus={() => {
+                if (canHover) setPillHover(true);
+              }}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setPillHover(false);
+                }
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
                   setNavOpen(true);
                 }
               }}
-              className="flex items-center justify-between gap-4 w-full px-5 py-2 cursor-pointer hover:bg-foreground/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 transition-colors"
+              className="flex items-center justify-between gap-2 w-full px-3 sm:px-5 py-2 cursor-pointer hover:bg-foreground/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <Sparkles className="w-6 h-6 flex-none" />
@@ -806,23 +787,44 @@ const InfiniteGrid = ({
               </div>
 
               <div className="flex items-center gap-2 flex-none">
-                <span
-                  aria-label={`Şu an: ${activePageLabel}`}
-                  className="hidden sm:inline-flex items-center gap-2.5 rounded-full border border-border/60 bg-background/30 pl-3 pr-3.5 py-1.5 backdrop-blur-md"
+                <div
+                  className="hidden sm:grid origin-right"
+                  style={{
+                    gridTemplateColumns: pillHover ? '1fr' : '0fr',
+                    transition: 'grid-template-columns 650ms cubic-bezier(0.32, 0.72, 0, 1)',
+                  }}
+                  aria-hidden={!pillHover}
                 >
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-                  </span>
-                  <span className="text-xs leading-none">
-                    <span className="text-muted-foreground">Şu an: </span>
-                    <span className="font-medium text-foreground">{activePageLabel}</span>
-                  </span>
-                  <span className="h-3 w-px bg-border/70" aria-hidden="true" />
-                  <span className="font-mono text-xs tabular-nums tracking-wider text-muted-foreground">
-                    {timeLabel}
-                  </span>
-                </span>
+                  <div className="overflow-hidden min-w-0">
+                    <motion.span
+                      aria-label={`Şu an: ${activePageLabel}`}
+                      className="inline-flex items-center gap-2.5 rounded-full border border-border/60 bg-background/30 pl-3 pr-3.5 py-1.5 backdrop-blur-md whitespace-nowrap origin-right"
+                      initial={false}
+                      animate={{
+                        opacity: pillHover ? 1 : 0,
+                        scale: pillHover ? 1 : 0.92,
+                      }}
+                      transition={{
+                        duration: pillHover ? 0.45 : 0.25,
+                        delay: pillHover ? 0.22 : 0,
+                        ease: [0.32, 0.72, 0, 1],
+                      }}
+                    >
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                      </span>
+                      <span className="text-xs leading-none">
+                        <span className="text-muted-foreground">Şu an: </span>
+                        <span className="font-medium text-foreground">{activePageLabel}</span>
+                      </span>
+                      <span className="h-3 w-px bg-border/70" aria-hidden="true" />
+                      <span className="font-mono text-xs tabular-nums tracking-wider text-muted-foreground">
+                        {timeLabel}
+                      </span>
+                    </motion.span>
+                  </div>
+                </div>
 
                 <button
                   type="button"
@@ -831,7 +833,7 @@ const InfiniteGrid = ({
                     e.stopPropagation();
                     setNotifOpen(true);
                   }}
-                  className="relative flex items-center justify-center w-9 h-9 rounded-full bg-background/30 hover:bg-background/60 transition-colors"
+                  className="relative flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-background/30 hover:bg-background/60 active:bg-background/70 transition-colors"
                 >
                   <Bell className="w-4 h-4" />
                   {unreadCount > 0 && (
@@ -873,86 +875,160 @@ const InfiniteGrid = ({
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {navPages.map((p) => {
-                  const isActive = activeDock === p.key;
-                  const isSelected = selectedNav === p.key;
-                  const isDimmed = selectedNav !== null && !isSelected;
-                  return (
-                    <button
-                      key={p.key}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedNav((prev) => (prev === p.key ? null : p.key));
-                      }}
-                      className={cn(
-                        'group relative flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 text-center transition-all',
-                        isSelected
-                          ? 'border-foreground/70 bg-foreground/[0.10] text-foreground shadow-inner'
-                          : isActive
-                            ? 'border-foreground/60 bg-foreground/[0.08] text-foreground shadow-inner'
-                            : 'border-border/60 bg-background/40 text-foreground/85 hover:-translate-y-0.5 hover:border-foreground/40 hover:bg-foreground/[0.05]',
-                        isDimmed && 'opacity-30 hover:opacity-60'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'flex h-9 w-9 items-center justify-center rounded-xl transition-colors',
-                          isSelected || isActive
-                            ? 'bg-foreground/10 text-foreground'
-                            : 'bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200 group-hover:bg-foreground/10'
-                        )}
-                      >
-                        {p.icon}
-                      </span>
-                      <span className="text-sm font-medium leading-none">{p.alt}</span>
-                      {isActive && !isSelected && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_currentColor]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              <AnimatePresence initial={false}>
-                {selectedNav && (
+              <AnimatePresence mode="wait" initial={false}>
+                {selectedNav === null ? (
                   <motion.div
-                    key={`sub-${selectedNav}`}
-                    initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                    animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
-                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                    transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-                    className="overflow-hidden"
+                    key="cards-grid"
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                    className="grid grid-cols-2 sm:grid-cols-3 gap-2"
                   >
-                    <div className="rounded-2xl border border-border/60 bg-background/30 p-3">
-                      <div className="mb-2 flex items-center gap-2 px-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                        <span>{navPages.find((p) => p.key === selectedNav)?.alt}</span>
-                        <span className="h-px flex-1 bg-border/50" aria-hidden="true" />
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        {(subNav[selectedNav] ?? []).map((s) => (
-                          <button
-                            key={s.key}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveDock(s.target);
-                              if (s.deepLink) setPageDeepLink(s.deepLink);
-                              closeNav();
-                            }}
-                            className="group relative flex flex-col items-center justify-center gap-2 rounded-xl border border-border/50 bg-background/40 px-3 py-3 text-center text-foreground/85 transition-all hover:-translate-y-0.5 hover:border-foreground/40 hover:bg-foreground/[0.05]"
+                    {navPages.map((p) => {
+                      const isActive = activeDock === p.key;
+                      return (
+                        <button
+                          key={p.key}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedNav(p.key);
+                          }}
+                          className={cn(
+                            'group relative flex flex-col items-center justify-center gap-2 rounded-2xl px-3 py-4 text-center glass-item',
+                            isActive && 'shadow-inner',
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              'flex h-9 w-9 items-center justify-center rounded-xl transition-colors',
+                              isActive
+                                ? 'bg-foreground/10 text-foreground'
+                                : 'bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200 group-hover:bg-foreground/10',
+                            )}
                           >
-                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200 group-hover:bg-foreground/10">
-                              {s.icon}
-                            </span>
-                            <span className="text-[13px] font-medium leading-none">{s.label}</span>
-                          </button>
-                        ))}
-                      </div>
+                            {p.icon}
+                          </span>
+                          <span className="text-sm font-medium leading-none">{p.alt}</span>
+                          {isActive && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_currentColor]"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="stacked"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                    className="flex flex-col gap-3"
+                  >
+                    {/* Peek stack — 5 non-selected kart üst üste */}
+                    <div className="peek-stack" tabIndex={0} aria-label="Diğer kategoriler">
+                      {navPages
+                        .filter((p) => p.key !== selectedNav)
+                        .map((p) => {
+                          const isActive = activeDock === p.key;
+                          return (
+                            <button
+                              key={p.key}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedNav(p.key);
+                              }}
+                              aria-label={p.alt}
+                              className="peek-stack-item glass-peek flex items-center gap-2.5 rounded-2xl px-3.5 cursor-pointer"
+                            >
+                              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-lg bg-foreground/10 text-foreground/90">
+                                {p.icon}
+                              </span>
+                              <span className="text-sm font-medium leading-none text-foreground">
+                                {p.alt}
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-hidden="true"
+                                  className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_currentColor]"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
                     </div>
+
+                    {/* Active card — seçili kategori + sub-items */}
+                    {(() => {
+                      const selected = navPages.find((p) => p.key === selectedNav);
+                      const isActive = activeDock === selectedNav;
+                      if (!selected) return null;
+                      return (
+                        <motion.div
+                          key={`active-${selectedNav}`}
+                          initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
+                          className="glass-card flex flex-col gap-3 rounded-2xl p-4"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-foreground/10 text-foreground">
+                              {selected.icon}
+                            </span>
+                            <h3 className="text-base font-medium tracking-tight text-foreground">
+                              {selected.alt}
+                            </h3>
+                            {isActive && (
+                              <span
+                                aria-hidden="true"
+                                className="ml-auto h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_10px_currentColor]"
+                              />
+                            )}
+                          </div>
+                          <div className="h-px bg-foreground/10" />
+                          <motion.div
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.36, delay: 0.18, ease: [0.32, 0.72, 0, 1] }}
+                            className="grid grid-cols-2 sm:grid-cols-3 gap-2"
+                          >
+                            {(subNav[selectedNav] ?? []).map((s, i) => (
+                              <motion.button
+                                key={s.key}
+                                type="button"
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  duration: 0.28,
+                                  delay: 0.22 + i * 0.04,
+                                  ease: [0.32, 0.72, 0, 1],
+                                }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveDock(s.target);
+                                  if (s.deepLink) setPageDeepLink(s.deepLink);
+                                  closeNav();
+                                }}
+                                className="group relative flex flex-col items-center justify-center gap-2 rounded-xl px-3 py-3 text-center glass-item"
+                              >
+                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-700/10 text-stone-800 dark:bg-stone-200/10 dark:text-stone-200 group-hover:bg-foreground/10">
+                                  {s.icon}
+                                </span>
+                                <span className="text-[13px] font-medium leading-none">
+                                  {s.label}
+                                </span>
+                              </motion.button>
+                            ))}
+                          </motion.div>
+                        </motion.div>
+                      );
+                    })()}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -1035,7 +1111,7 @@ const InfiniteGrid = ({
                       }}
                       placeholder="Ne arıyorsun?... örn. 'Çanakkale'de deniz manzaralı'"
                       rows={aiSearchExpanded ? 2 : 1}
-                      className="flex-1 min-w-0 resize-none overflow-hidden border-0 bg-transparent text-sm leading-snug placeholder:text-muted-foreground/80 focus:outline-none focus:ring-0"
+                      className="flex-1 min-w-0 resize-none overflow-hidden border-0 bg-transparent text-sm leading-snug placeholder:text-muted-foreground/80 focus:outline-none focus:ring-0 transition-[height] duration-300 ease-in-out"
                     />
                     {aiSearchExpanded && (
                       <>
@@ -1177,12 +1253,12 @@ const InfiniteGrid = ({
       <div className="dock-reveal group absolute bottom-0 left-1/2 z-30 hidden h-24 w-[460px] max-w-[92vw] -translate-x-1/2 items-end justify-center pointer-events-none md:flex">
         <div
           aria-hidden="true"
-          className="absolute bottom-0 left-1/2 h-5 w-[140px] -translate-x-1/2 pointer-events-auto"
+          className="absolute bottom-0 left-1/2 h-9 w-[160px] -translate-x-1/2 pointer-events-auto"
         />
 
         <span
           aria-hidden="true"
-          className="dock-hint absolute bottom-0 left-1/2 h-[10px] w-[140px] rounded-t-xl bg-foreground/55"
+          className="dock-hint absolute bottom-0 left-1/2 h-[24px] w-[140px] rounded-t-2xl bg-foreground/55"
         />
 
         <div className="dock-stage relative mb-3 origin-bottom translate-y-[calc(100%+60px)] scale-90 opacity-0 transition-all duration-[600ms] ease-[cubic-bezier(0.34,1.15,0.5,1)] pointer-events-none group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto">
@@ -1196,7 +1272,7 @@ const InfiniteGrid = ({
         aria-label={mobileDockOpen ? 'Modülleri kapat' : 'Modülleri aç'}
         aria-expanded={mobileDockOpen}
         onClick={() => setMobileDockOpen((v) => !v)}
-        className="dock-hint-v fixed right-0 top-1/2 z-30 h-[140px] w-[10px] rounded-l-xl bg-foreground/55 md:hidden"
+        className="dock-hint-v fixed right-0 top-1/2 z-30 h-[140px] w-[24px] rounded-l-2xl bg-foreground/55 md:hidden"
       />
 
       {/* Mobile vertical dock stage */}
