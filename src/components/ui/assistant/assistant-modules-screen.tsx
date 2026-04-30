@@ -20,7 +20,7 @@ interface Props {
 export function AssistantModulesScreen({ draft, onDraftChange, onActivateChat, onPickModule }: Props) {
   return (
     <div className="flex h-full flex-col">
-      <div className="flex-1 overflow-y-auto px-7 py-4">
+      <div className="flex-1 overflow-y-auto px-7 py-4 lg-edge-y">
         <div className="mb-3 flex w-full items-center justify-between">
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             Atölye Modülleri

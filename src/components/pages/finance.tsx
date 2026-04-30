@@ -199,7 +199,7 @@ export function FinancePage({ initial }: FinancePageProps = {}) {
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                 {k.label}
               </p>
-              <p className="mt-2 font-serif text-2xl font-light tabular-nums">
+              <p className="mt-2 font-serif text-2xl font-light tabular-nums whitespace-nowrap">
                 {k.value}
               </p>
               <p

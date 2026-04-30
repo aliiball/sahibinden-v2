@@ -61,12 +61,12 @@ export function Dialog({
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "fixed left-1/2 top-1/2 z-[70] flex w-[calc(100%-2rem)] max-h-[calc(100dvh-6rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border/60 bg-background/95 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] backdrop-blur-xl",
+              "lg-surface fixed left-1/2 top-1/2 z-[70] flex w-[calc(100%-2rem)] max-h-[calc(100dvh-6rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg-2xl",
               sizeMap[size],
               className,
             )}
           >
-            <div className="flex flex-none items-start justify-between gap-3 border-b border-border/50 px-4 pb-2.5 pt-3">
+            <div className="flex flex-none items-start justify-between gap-3 border-b border-[color:var(--glass-border)] px-4 pb-2.5 pt-3">
               <div className="min-w-0">
                 <h2 className="font-serif text-base font-medium leading-tight tracking-tight">
                   {title}
@@ -81,14 +81,14 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 aria-label="Kapat"
-                className="flex h-7 w-7 flex-none items-center justify-center rounded-md border border-border/60 bg-background/40 text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
+                className="lg-tile flex h-7 w-7 flex-none items-center justify-center rounded-lg-md text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3 w-3" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-4 py-3">{children}</div>
+            <div className="flex-1 overflow-y-auto px-4 py-3 lg-edge-y">{children}</div>
             {footer && (
-              <div className="flex flex-none items-center justify-end gap-2 border-t border-border/50 bg-background/40 px-4 py-2">
+              <div className="flex flex-none items-center justify-end gap-2 border-t border-[color:var(--glass-border)] px-4 py-2">
                 {footer}
               </div>
             )}

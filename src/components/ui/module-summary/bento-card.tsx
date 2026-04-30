@@ -52,7 +52,7 @@ export function BentoCard({ card, index, onClick }: BentoCardProps) {
         <ArrowUpRight className="h-4 w-4 flex-none text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
       </div>
       {card.meta && (
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground whitespace-nowrap">
           {card.meta}
         </p>
       )}
@@ -87,7 +87,7 @@ function KpiBody({ data }: { data: KpiCardData }) {
       : "text-muted-foreground";
   return (
     <div className="flex flex-1 flex-col justify-end gap-3">
-      <p className="font-serif text-6xl font-light leading-none tabular-nums">
+      <p className="font-serif text-6xl font-light leading-none tabular-nums whitespace-nowrap">
         {data.bigValue}
       </p>
       {data.delta && (

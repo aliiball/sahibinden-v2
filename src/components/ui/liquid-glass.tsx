@@ -8,6 +8,8 @@ interface GlassEffectProps {
   style?: React.CSSProperties;
   href?: string;
   target?: string;
+  /** false ise iç cam dekorasyon katmanları (backdrop blur, tint, highlight) render edilmez. */
+  decorations?: boolean;
 }
 
 export interface DockIcon {
@@ -25,6 +27,7 @@ const GlassEffect: React.FC<GlassEffectProps> = ({
   style = {},
   href,
   target = "_blank",
+  decorations = true,
 }) => {
   const glassStyle: React.CSSProperties = {
     boxShadow: "var(--glass-shadow)",
@@ -38,28 +41,30 @@ const GlassEffect: React.FC<GlassEffectProps> = ({
       className={`relative flex font-semibold cursor-pointer transition-all duration-700 ${className}`}
       style={glassStyle}
     >
-      <div className="absolute inset-0 rounded-[inherit] overflow-hidden pointer-events-none">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backdropFilter: "blur(14px) saturate(180%)",
-            WebkitBackdropFilter: "blur(14px) saturate(180%)",
-            filter: "url(#glass-distortion)",
-            isolation: "isolate",
-          }}
-        />
-        <div
-          className="absolute inset-0 z-10"
-          style={{ background: "var(--glass-tint)" }}
-        />
-        <div
-          className="absolute inset-0 z-20"
-          style={{
-            boxShadow:
-              "inset 2px 2px 1px 0 var(--glass-highlight), inset -1px -1px 1px 1px var(--glass-highlight-soft)",
-          }}
-        />
-      </div>
+      {decorations && (
+        <div className="absolute inset-0 rounded-[inherit] overflow-hidden pointer-events-none">
+          <div
+            className="absolute inset-0 z-0"
+            style={{
+              backdropFilter: "blur(14px) saturate(180%)",
+              WebkitBackdropFilter: "blur(14px) saturate(180%)",
+              filter: "url(#glass-distortion)",
+              isolation: "isolate",
+            }}
+          />
+          <div
+            className="absolute inset-0 z-10"
+            style={{ background: "var(--glass-tint)" }}
+          />
+          <div
+            className="absolute inset-0 z-20"
+            style={{
+              boxShadow:
+                "inset 2px 2px 1px 0 var(--glass-highlight), inset -1px -1px 1px 1px var(--glass-highlight-soft)",
+            }}
+          />
+        </div>
+      )}
 
       <div className="relative z-30 flex-1 min-w-0">{children}</div>
     </div>
@@ -91,10 +96,11 @@ const calcInitialDockPositions = (count: number): number[] => {
   return out;
 };
 
-export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
-  icons,
-  href,
-}) => {
+export const GlassDock: React.FC<{
+  icons: DockIcon[];
+  href?: string;
+  decorations?: boolean;
+}> = ({ icons, href, decorations = true }) => {
   const dockRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
   const lastMouseMoveTime = useRef<number>(0);
@@ -234,6 +240,7 @@ export const GlassDock: React.FC<{ icons: DockIcon[]; href?: string }> = ({
       href={href}
       className="rounded-full px-2 py-1.5"
       style={{ overflow: "visible" }}
+      decorations={decorations}
     >
       <div
         ref={dockRef}

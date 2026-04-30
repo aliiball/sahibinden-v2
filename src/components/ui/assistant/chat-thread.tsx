@@ -17,7 +17,7 @@ export function ChatThread({ messages, isThinking, onSuggest, onNavigate }: Prop
   }, [messages.length, isThinking]);
 
   return (
-    <div role="log" aria-live="polite" className="flex h-full flex-col gap-4 overflow-y-auto px-5 py-5">
+    <div role="log" aria-live="polite" className="flex h-full flex-col gap-4 overflow-y-auto px-5 py-5 lg-edge-y">
       {messages.map((m) => (
         <ChatMessage key={m.id} message={m} onSuggest={onSuggest} onNavigate={onNavigate} />
       ))}

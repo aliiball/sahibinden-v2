@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -343,6 +343,15 @@ const InfiniteGrid = ({
   const [aiSearchExpanded, setAiSearchExpanded] = useState(false);
   const [aiSearchValue, setAiSearchValue] = useState('');
   const aiSearchRef = useRef<HTMLTextAreaElement>(null);
+  const statusContentRef = useRef<HTMLSpanElement>(null);
+  const [statusContentWidth, setStatusContentWidth] = useState(0);
+  const [isMacOs] = useState(() => {
+    if (typeof navigator === 'undefined') return false;
+    const uaDataPlatform = (navigator as Navigator & { userAgentData?: { platform?: string } })
+      .userAgentData?.platform;
+    const platform = uaDataPlatform || navigator.platform || navigator.userAgent;
+    return /Mac|iPhone|iPad|iPod/i.test(platform);
+  });
   const [aiResult, setAiResult] = useState<AiAnswer | null>(null);
   const [aiThinking, setAiThinking] = useState(false);
   const [aiStage, setAiStage] = useState(0);
@@ -413,10 +422,10 @@ const InfiniteGrid = ({
   useEffect(() => {
     const el = aiSearchRef.current;
     if (!el) return;
-    if (aiSearchExpanded) {
+    if (aiSearchExpanded && aiSearchValue) {
       const prevHeight = el.offsetHeight;
       el.style.height = 'auto';
-      const targetHeight = Math.min(Math.max(el.scrollHeight, 44), 160);
+      const targetHeight = Math.min(el.scrollHeight, 160);
       el.style.height = `${prevHeight}px`;
       void el.offsetHeight;
       el.style.height = `${targetHeight}px`;
@@ -424,6 +433,32 @@ const InfiniteGrid = ({
       el.style.height = '';
     }
   }, [aiSearchExpanded, aiSearchValue]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key?.toLowerCase() !== 'k') return;
+      const usingMeta = e.metaKey && !e.ctrlKey && !e.altKey;
+      const usingCtrl = e.ctrlKey && !e.metaKey && !e.altKey;
+      if (!usingMeta && !usingCtrl) return;
+      if (usingMeta && !isMacOs) return;
+      if (usingCtrl && isMacOs) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setNotifOpen(false);
+      setNavOpen(true);
+      setAiSearchExpanded(true);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const el = aiSearchRef.current;
+          if (!el) return;
+          el.focus();
+          el.select();
+        });
+      });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMacOs]);
 
   useEffect(() => {
     if (!navOpen) return;
@@ -494,6 +529,24 @@ const InfiniteGrid = ({
   const activePageLabel =
     dockPages.find((p) => p.key === activeDock)?.alt ?? 'Gösterge';
 
+  useLayoutEffect(() => {
+    const el = statusContentRef.current;
+    if (!el) return;
+    const w = el.offsetWidth;
+    if (w > 0) setStatusContentWidth(w);
+  }, [activePageLabel, timeLabel]);
+
+  useEffect(() => {
+    const el = statusContentRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const w = el.offsetWidth;
+      if (w > 0) setStatusContentWidth((prev) => (prev === w ? prev : w));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const dockIcons: DockIcon[] = useMemo(
     () =>
       dockPages
@@ -553,11 +606,8 @@ const InfiniteGrid = ({
                 className="origin-bottom-left w-[300px] overflow-hidden rounded-xl border border-border bg-background/85 backdrop-blur-xl shadow-2xl"
               >
                 <div className="px-4 py-3 border-b border-border/60">
-                  <div className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted-foreground">
-                    Hesap kısayolları
-                  </div>
-                  <div className="mt-0.5 text-sm text-foreground">
-                    Sık kullanılan ayarlar
+                  <div className="text-sm text-foreground">
+                    Seçenekler
                   </div>
                 </div>
 
@@ -571,7 +621,7 @@ const InfiniteGrid = ({
                     T
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-foreground">Profilim</p>
+                    <p className="text-sm font-medium text-foreground">Hesabım</p>
                     <p className="text-[11px] text-muted-foreground truncate">
                       Tuna Yıldız · Atölye Yöneticisi
                     </p>
@@ -591,7 +641,7 @@ const InfiniteGrid = ({
                       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-foreground">Karanlık mod</p>
+                      <p className="text-sm font-medium text-foreground">Ayarlar</p>
                       <p className="text-[11px] text-muted-foreground truncate">
                         {isDark ? 'Açık temaya geç' : 'Koyu temaya geç'}
                       </p>
@@ -718,8 +768,7 @@ const InfiniteGrid = ({
       </AnimatePresence>
 
       <motion.div
-        layout
-        transition={{ duration: 0.8, ease: [0.32, 0.72, 0, 1] }}
+        transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
         animate={{
           borderRadius: navOpen ? 28 : 999,
           opacity: notifOpen ? 0 : 1,
@@ -736,9 +785,13 @@ const InfiniteGrid = ({
           x: '-50%',
           width: navOpen
             ? 'min(94vw, 580px)'
-            : pillHover
-              ? 'min(92vw, 500px)'
-              : 'min(86vw, 260px)',
+            : !canHover
+              ? 'min(94vw, 500px)'
+              : pillHover
+                ? 'min(92vw, 500px)'
+                : 'min(86vw, 260px)',
+          maxHeight: navOpen ? 'calc(100dvh - 2rem)' : undefined,
+          transition: 'width 600ms cubic-bezier(0.32, 0.72, 0, 1)',
           ...(!navOpen && {
             backdropFilter: 'blur(14px) saturate(180%)',
             WebkitBackdropFilter: 'blur(14px) saturate(180%)',
@@ -781,71 +834,68 @@ const InfiniteGrid = ({
               }}
               className="flex items-center justify-between gap-2 w-full px-3 sm:px-5 py-2 cursor-pointer hover:bg-foreground/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 transition-colors"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2.5 flex-none">
                 <Sparkles className="w-6 h-6 flex-none" />
                 <span className="text-sm font-semibold tracking-tight">sahibinden</span>
               </div>
 
-              <div className="flex items-center gap-2 flex-none">
-                <div
-                  className="hidden sm:grid origin-right"
-                  style={{
-                    gridTemplateColumns: pillHover ? '1fr' : '0fr',
-                    transition: 'grid-template-columns 650ms cubic-bezier(0.32, 0.72, 0, 1)',
-                  }}
-                  aria-hidden={!pillHover}
-                >
-                  <div className="overflow-hidden min-w-0">
-                    <motion.span
-                      aria-label={`Şu an: ${activePageLabel}`}
-                      className="inline-flex items-center gap-2.5 rounded-full border border-border/60 bg-background/30 pl-3 pr-3.5 py-1.5 backdrop-blur-md whitespace-nowrap origin-right"
-                      initial={false}
-                      animate={{
+              <div
+                className={cn(
+                  'flex items-center overflow-hidden',
+                  !canHover && 'flex-1 min-w-0 justify-end',
+                )}
+                style={
+                  canHover
+                    ? {
+                        width: pillHover ? `${statusContentWidth}px` : '0px',
                         opacity: pillHover ? 1 : 0,
-                        scale: pillHover ? 1 : 0.92,
-                      }}
-                      transition={{
-                        duration: pillHover ? 0.45 : 0.25,
-                        delay: pillHover ? 0.22 : 0,
-                        ease: [0.32, 0.72, 0, 1],
-                      }}
-                    >
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
-                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-                      </span>
-                      <span className="text-xs leading-none">
-                        <span className="text-muted-foreground">Şu an: </span>
-                        <span className="font-medium text-foreground">{activePageLabel}</span>
-                      </span>
-                      <span className="h-3 w-px bg-border/70" aria-hidden="true" />
-                      <span className="font-mono text-xs tabular-nums tracking-wider text-muted-foreground">
-                        {timeLabel}
-                      </span>
-                    </motion.span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  aria-label="Bildirimler"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setNotifOpen(true);
-                  }}
-                  className="relative flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-background/30 hover:bg-background/60 active:bg-background/70 transition-colors"
+                        transition: pillHover
+                          ? 'width 600ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms cubic-bezier(0.32, 0.72, 0, 1) 420ms'
+                          : 'width 600ms cubic-bezier(0.32, 0.72, 0, 1), opacity 160ms cubic-bezier(0.32, 0.72, 0, 1)',
+                      }
+                    : undefined
+                }
+                aria-hidden={canHover && !pillHover}
+              >
+                <span
+                  ref={statusContentRef}
+                  aria-label={`Şu an: ${activePageLabel}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/30 pl-2.5 pr-3 py-1.5 backdrop-blur-md whitespace-nowrap"
                 >
-                  <Bell className="w-4 h-4" />
-                  {unreadCount > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 font-mono text-[9px] font-medium tabular-nums text-white dark:bg-red-400 dark:text-stone-900"
-                    >
-                      {unreadCount}
-                    </span>
-                  )}
-                </button>
+                  <span className="relative flex h-1.5 w-1.5 flex-none">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                  </span>
+                  <span className="text-xs leading-none">
+                    <span className="text-muted-foreground">Şu an: </span>
+                    <span className="font-medium text-foreground">{activePageLabel}</span>
+                  </span>
+                  <span className="h-3 w-px bg-border/70 flex-none" aria-hidden="true" />
+                  <span className="font-mono text-xs tabular-nums tracking-wider text-muted-foreground">
+                    {timeLabel}
+                  </span>
+                </span>
               </div>
+
+              <button
+                type="button"
+                aria-label="Bildirimler"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setNotifOpen(true);
+                }}
+                className="relative flex flex-none items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-background/30 hover:bg-background/60 active:bg-background/70 transition-colors"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 font-mono text-[9px] font-medium tabular-nums text-white dark:bg-red-400 dark:text-stone-900"
+                  >
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
             </motion.div>
           ) : (
             <motion.div
@@ -857,12 +907,26 @@ const InfiniteGrid = ({
               role="dialog"
               aria-modal="true"
               aria-label="Hızlı gezinme"
-              className="flex flex-col px-5 py-4 gap-3"
+              className="flex flex-col max-h-[calc(100dvh-2rem)]"
             >
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-border/60">
-                <h2 className="text-base font-semibold text-foreground leading-none">
-                  Nereye gitmek istersin?
-                </h2>
+              <div className="flex-none flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-border/60">
+                <div className="flex flex-col gap-1 min-w-0">
+                  <h2 className="text-base font-semibold text-foreground leading-none">
+                    Nereye gitmek istersin?
+                  </h2>
+                  <span
+                    className="flex items-center gap-1.5 text-[11px] leading-none text-muted-foreground"
+                    aria-label={`Şu an: ${activePageLabel}`}
+                  >
+                    <span className="relative flex h-1.5 w-1.5 flex-none">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                    </span>
+                    <span className="truncate">
+                      Şu an: <span className="font-medium text-foreground">{activePageLabel}</span>
+                    </span>
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -875,6 +939,7 @@ const InfiniteGrid = ({
                   <X className="h-4 w-4" />
                 </button>
               </div>
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-3 lg-edge-y">
               <AnimatePresence mode="wait" initial={false}>
                 {selectedNav === null ? (
                   <motion.div
@@ -975,7 +1040,7 @@ const InfiniteGrid = ({
                           initial={{ opacity: 0, y: 8, scale: 0.98 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
-                          className="glass-card flex flex-col gap-3 rounded-2xl p-4"
+                          className="glass-card shrink-0 flex flex-col gap-3 rounded-2xl p-4"
                         >
                           <div className="flex items-center gap-3">
                             <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-foreground/10 text-foreground">
@@ -1032,8 +1097,9 @@ const InfiniteGrid = ({
                   </motion.div>
                 )}
               </AnimatePresence>
+              </div>
 
-              <div className="mt-1 border-t border-border/60 pt-3">
+              <div className="flex-none border-t border-border/60 px-5 pt-3 pb-4 bg-background/40">
                 <motion.div
                   animate={
                     aiThinking
@@ -1115,8 +1181,11 @@ const InfiniteGrid = ({
                     />
                     {aiSearchExpanded && (
                       <>
-                        <kbd className="hidden sm:inline-flex h-6 items-center gap-1 rounded-md border border-border/60 bg-background/60 px-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                          ⌘ K
+                        <kbd
+                          aria-label={isMacOs ? 'Kısayol: Command + K' : 'Kısayol: Ctrl + K'}
+                          className="hidden sm:inline-flex h-6 items-center gap-1 rounded-md border border-border/60 bg-background/60 px-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+                        >
+                          {isMacOs ? '⌘' : 'Ctrl'} K
                         </kbd>
                         <button
                           type="button"
@@ -1261,8 +1330,21 @@ const InfiniteGrid = ({
           className="dock-hint absolute bottom-0 left-1/2 h-[24px] w-[140px] rounded-t-2xl bg-foreground/55"
         />
 
-        <div className="dock-stage relative mb-3 origin-bottom translate-y-[calc(100%+60px)] scale-90 opacity-0 transition-all duration-[600ms] ease-[cubic-bezier(0.34,1.15,0.5,1)] pointer-events-none group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto">
-          <GlassDock icons={dockIcons} />
+        <div className="dock-stage relative mb-3 origin-bottom translate-y-[calc(100%+60px)] scale-90 transition-all duration-[600ms] ease-[cubic-bezier(0.34,1.15,0.5,1)] pointer-events-none group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full pointer-events-none"
+            style={{
+              backdropFilter: "blur(14px) saturate(180%)",
+              WebkitBackdropFilter: "blur(14px) saturate(180%)",
+              background: "var(--glass-tint)",
+              boxShadow:
+                "inset 2px 2px 1px 0 var(--glass-highlight), inset -1px -1px 1px 1px var(--glass-highlight-soft)",
+            }}
+          />
+          <div className="relative opacity-0 group-hover:opacity-100 transition-opacity duration-[600ms] ease-[cubic-bezier(0.34,1.15,0.5,1)]">
+            <GlassDock icons={dockIcons} decorations={false} />
+          </div>
         </div>
       </div>
 
