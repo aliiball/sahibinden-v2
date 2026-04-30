@@ -768,50 +768,35 @@ const InfiniteGrid = ({
       </AnimatePresence>
 
       <motion.div
-        transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
+        transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
         animate={{
-          borderRadius: navOpen ? 28 : 999,
-          opacity: notifOpen ? 0 : 1,
+          opacity: notifOpen || (canHover && navOpen) ? 0 : 1,
           scale: notifOpen ? 0.92 : 1,
         }}
         className={cn(
-          'fixed top-4 left-1/2 z-40 overflow-hidden',
-          navOpen
-            ? 'glass-panel'
-            : 'border border-border/70 bg-background/80 shadow-[0_8px_24px_rgba(80,60,40,0.1),0_0_16px_rgba(80,60,40,0.05)] dark:bg-stone-900/70 dark:shadow-[0_8px_24px_rgba(20,14,10,0.45),0_0_24px_rgba(20,14,10,0.22)]',
-          notifOpen ? 'pointer-events-none' : 'pointer-events-auto',
+          'fixed top-4 left-1/2 z-40 overflow-hidden rounded-full',
+          'border border-border/70 bg-background/80 shadow-[0_8px_24px_rgba(80,60,40,0.1),0_0_16px_rgba(80,60,40,0.05)] dark:bg-stone-900/70 dark:shadow-[0_8px_24px_rgba(20,14,10,0.45),0_0_24px_rgba(20,14,10,0.22)]',
+          notifOpen || (canHover && navOpen) ? 'pointer-events-none' : 'pointer-events-auto',
         )}
         style={{
           x: '-50%',
-          width: navOpen
-            ? 'min(94vw, 580px)'
-            : !canHover
-              ? 'min(94vw, 500px)'
-              : pillHover
-                ? 'min(92vw, 500px)'
-                : 'min(86vw, 260px)',
-          maxHeight: navOpen ? 'calc(100dvh - 2rem)' : undefined,
+          width: !canHover
+            ? 'min(94vw, 500px)'
+            : pillHover
+              ? 'min(92vw, 500px)'
+              : 'min(86vw, 260px)',
           transition: 'width 600ms cubic-bezier(0.32, 0.72, 0, 1)',
-          ...(!navOpen && {
-            backdropFilter: 'blur(14px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(14px) saturate(180%)',
-          }),
+          backdropFilter: 'blur(14px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(14px) saturate(180%)',
         }}
       >
-        <AnimatePresence mode="popLayout" initial={false}>
-          {!navOpen ? (
             <motion.div
-              key="pill"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: 'easeOut' }}
               role="button"
               tabIndex={0}
               aria-label="Hızlı gezinme"
               aria-haspopup="dialog"
               aria-expanded={navOpen}
-              onClick={() => setNavOpen(true)}
+              onClick={() => setNavOpen((v) => !v)}
               onHoverStart={() => {
                 if (canHover) setPillHover(true);
               }}
@@ -829,20 +814,20 @@ const InfiniteGrid = ({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setNavOpen(true);
+                  setNavOpen((v) => !v);
                 }
               }}
               className="flex items-center justify-between gap-2 w-full px-3 sm:px-5 py-2 cursor-pointer hover:bg-foreground/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 transition-colors"
             >
               <div className="flex items-center gap-2.5 flex-none">
                 <Sparkles className="w-6 h-6 flex-none" />
-                <span className="text-sm font-semibold tracking-tight">sahibinden</span>
+                <span className="text-sm font-semibold tracking-tight">Arsam</span>
               </div>
 
               <div
                 className={cn(
                   'flex items-center overflow-hidden',
-                  !canHover && 'flex-1 min-w-0 justify-end',
+                  !canHover && 'flex-1 min-w-0 justify-center',
                 )}
                 style={
                   canHover
@@ -860,7 +845,7 @@ const InfiniteGrid = ({
                 <span
                   ref={statusContentRef}
                   aria-label={`Şu an: ${activePageLabel}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/30 pl-2.5 pr-3 py-1.5 backdrop-blur-md whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/30 pl-2 pr-2.5 py-1.5 backdrop-blur-md whitespace-nowrap"
                 >
                   <span className="relative flex h-1.5 w-1.5 flex-none">
                     <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
@@ -870,8 +855,8 @@ const InfiniteGrid = ({
                     <span className="text-muted-foreground">Şu an: </span>
                     <span className="font-medium text-foreground">{activePageLabel}</span>
                   </span>
-                  <span className="h-3 w-px bg-border/70 flex-none" aria-hidden="true" />
-                  <span className="font-mono text-xs tabular-nums tracking-wider text-muted-foreground">
+                  <span className="hidden sm:inline-block h-3 w-px bg-border/70 flex-none" aria-hidden="true" />
+                  <span className="hidden sm:inline font-mono text-xs tabular-nums tracking-wider text-muted-foreground">
                     {timeLabel}
                   </span>
                 </span>
@@ -897,48 +882,47 @@ const InfiniteGrid = ({
                 )}
               </button>
             </motion.div>
-          ) : (
-            <motion.div
-              key="body"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.55, delay: 0.15, ease: [0.32, 0.72, 0, 1] }}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Hızlı gezinme"
-              className="flex flex-col max-h-[calc(100dvh-2rem)]"
-            >
-              <div className="flex-none flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-border/60">
-                <div className="flex flex-col gap-1 min-w-0">
+      </motion.div>
+
+      <AnimatePresence>
+        {navOpen && (
+          <motion.div
+            key="nav-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Hızlı gezinme"
+            initial={{ opacity: 0, scale: 0.97, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
+            className="fixed left-1/2 z-40 overflow-hidden glass-panel flex flex-col"
+            style={{
+              x: '-50%',
+              width: 'min(94vw, 580px)',
+              top: canHover ? '1rem' : '5rem',
+              maxHeight: canHover ? 'calc(100dvh - 2rem)' : 'calc(100dvh - 6rem)',
+              borderRadius: 28,
+              transformOrigin: 'top center',
+            }}
+          >
+              {canHover && (
+                <div className="flex-none flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-border/60">
                   <h2 className="text-base font-semibold text-foreground leading-none">
                     Nereye gitmek istersin?
                   </h2>
-                  <span
-                    className="flex items-center gap-1.5 text-[11px] leading-none text-muted-foreground"
-                    aria-label={`Şu an: ${activePageLabel}`}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      closeNav();
+                    }}
+                    aria-label="Kapat"
+                    className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-background/40 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground hover:rotate-90"
                   >
-                    <span className="relative flex h-1.5 w-1.5 flex-none">
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
-                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-                    </span>
-                    <span className="truncate">
-                      Şu an: <span className="font-medium text-foreground">{activePageLabel}</span>
-                    </span>
-                  </span>
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    closeNav();
-                  }}
-                  aria-label="Kapat"
-                  className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-background/40 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground hover:rotate-90"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+              )}
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-3 lg-edge-y">
               <AnimatePresence mode="wait" initial={false}>
                 {selectedNav === null ? (
@@ -1317,7 +1301,6 @@ const InfiniteGrid = ({
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.div>
 
       <div className="dock-reveal group absolute bottom-0 left-1/2 z-30 hidden h-24 w-[460px] max-w-[92vw] -translate-x-1/2 items-end justify-center pointer-events-none md:flex">
         <div

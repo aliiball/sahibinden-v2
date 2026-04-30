@@ -43,12 +43,14 @@ const GlassEffect: React.FC<GlassEffectProps> = ({
     >
       {decorations && (
         <div className="absolute inset-0 rounded-[inherit] overflow-hidden pointer-events-none">
+          {/* Backdrop blur — universal support with -webkit- prefix.
+              SVG filter url() removed — fails silently on iOS Safari,
+              older WebKit, and some Android Chrome versions. */}
           <div
             className="absolute inset-0 z-0"
             style={{
               backdropFilter: "blur(14px) saturate(180%)",
               WebkitBackdropFilter: "blur(14px) saturate(180%)",
-              filter: "url(#glass-distortion)",
               isolation: "isolate",
             }}
           />
@@ -56,11 +58,15 @@ const GlassEffect: React.FC<GlassEffectProps> = ({
             className="absolute inset-0 z-10"
             style={{ background: "var(--glass-tint)" }}
           />
+          {/* Symmetric edge highlights — top + bottom uniform */}
           <div
             className="absolute inset-0 z-20"
             style={{
-              boxShadow:
-                "inset 2px 2px 1px 0 var(--glass-highlight), inset -1px -1px 1px 1px var(--glass-highlight-soft)",
+              boxShadow: [
+                "inset 0 1px 0 var(--glass-edge-top, var(--glass-highlight))",
+                "inset 0 -1px 0 var(--glass-edge-top, var(--glass-highlight))",
+                "inset 0 0 0 0.5px var(--glass-border, rgba(255,255,255,0.1))",
+              ].join(", "),
             }}
           />
         </div>
@@ -255,7 +261,7 @@ export const GlassDock: React.FC<{
         {targetIdx >= 0 && (
           <div
             aria-hidden="true"
-            className="absolute pointer-events-none rounded-full bg-stone-900/15 dark:bg-stone-100/15 ring-1 ring-stone-900/20 dark:ring-stone-100/20 shadow-inner"
+            className="absolute pointer-events-none rounded-full overflow-hidden"
             style={{
               left: `${indicatorPosition - DOCK_BASE_ICON_SIZE / 2}px`,
               bottom: 0,
@@ -264,6 +270,15 @@ export const GlassDock: React.FC<{
               transform: `scale(${indicatorScale})`,
               transformOrigin: "50% 100%",
               zIndex: 0,
+              backdropFilter: "blur(24px) saturate(200%)",
+              WebkitBackdropFilter: "blur(24px) saturate(200%)",
+              background: "var(--glass-tint-strong)",
+              boxShadow: [
+                "inset 0 1px 0 var(--glass-highlight)",
+                "inset 0 -1px 0 var(--glass-edge-bottom)",
+                "inset 0 0 0 0.5px var(--glass-border-strong)",
+                "0 4px 12px -2px rgba(0, 0, 0, 0.18)",
+              ].join(", "),
             }}
           />
         )}
